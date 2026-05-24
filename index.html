@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>abhi-chums</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="abhi-chums">
+  <meta name="theme-color" content="#1A3D47">
+  <link rel="apple-touch-icon" href="/icons/icon-180.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="/icons/icon-152.png">
+  <link rel="apple-touch-icon" sizes="167x167" href="/icons/icon-167.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180.png">
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F4EFE8;
+      --surface: #FFFCF8;
+      --surface-2: #EDE7DE;
+      --border: #DDD5CA;
+      --sage: #5C7A5F;
+      --sage-light: #A3BFA6;
+      --sage-bg: rgba(92,122,95,0.09);
+      --terra: #C4714E;
+      --text: #1A2416;
+      --text-mid: #4A5C4B;
+      --text-muted: #8A9A8B;
+      --a-color: #3D7A8A;
+      --a-light: rgba(61,122,138,0.1);
+      --w-color: #9A5A7A;
+      --w-light: rgba(154,90,122,0.1);
+      --radius: 16px;
+      --shadow: 0 2px 16px rgba(26,36,22,0.07), 0 1px 3px rgba(26,36,22,0.04);
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { font-size: 16px; }
+
+    body {
+      font-family: 'Jost', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+      /* iPhone notch / Dynamic Island / home bar */
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    body::before {
+      content:'';
+      position:fixed; inset:0;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+      pointer-events:none; z-index:0;
+    }
+
+    .app { max-width:430px; margin:0 auto; position:relative; z-index:1; padding-bottom:32px; }
+
+    /* ── HEADER ── */
+    .header { padding: 24px 20px 0; }
+    .header-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+    .logo { font-family:'Playfair Display',serif; font-style:italic; font-size:30px; color:var(--sage); letter-spacing:-0.02em; line-height:1; }
+    .date-pill { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:6px 14px; font-size:12px; font-weight:500; color:var(--text-mid); letter-spacing:0.02em; }
+
+    /* ── PROFILE TOGGLE ── */
+    .profile-toggle { display:flex; background:var(--surface); border:1px solid var(--border); border-radius:50px; padding:4px; margin-bottom:18px; gap:2px; }
+    .profile-btn { flex:1; padding:8px 10px; border-radius:50px; border:none; background:transparent; font-family:'Jost',sans-serif; font-size:13px; font-weight:500; color:var(--text-muted); cursor:pointer; transition:background 0.22s, color 0.22s; }
+    .profile-btn.active[data-profile="abhishek"] { background:var(--a-color); color:#fff; }
+    .profile-btn.active[data-profile="wife"] { background:var(--w-color); color:#fff; }
+    .profile-btn.active[data-profile="both"] { background:var(--sage); color:#fff; }
+
+    /* ── NAV ── */
+    .nav { display:flex; gap:6px; padding:0 20px 16px; overflow-x:auto; scrollbar-width:none; }
+    .nav::-webkit-scrollbar { display:none; }
+    .nav-btn { flex-shrink:0; padding:8px 18px; border-radius:20px; border:1.5px solid var(--border); background:transparent; font-family:'Jost',sans-serif; font-size:13px; font-weight:500; color:var(--text-mid); cursor:pointer; transition:all 0.2s; white-space:nowrap; }
+    .nav-btn.active { background:var(--sage); border-color:var(--sage); color:#fff; }
+    .nav-btn:hover:not(.active) { background:var(--surface-2); }
+
+    /* ── CONTENT ── */
+    .content { padding:0 20px 20px; }
+    .tab-content { display:none; }
+    .tab-content.active { display:block; }
+
+    /* ── CARDS ── */
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px; margin-bottom:12px; box-shadow:var(--shadow); }
+    .card-sm { padding:16px; }
+
+    /* ── SECTION LABEL ── */
+    .section-label { font-size:10.5px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted); margin:20px 0 10px; }
+
+    /* ── GREETING ── */
+    .greeting { font-family:'Playfair Display',serif; font-size:26px; line-height:1.2; }
+    .greeting-sub { font-size:13px; color:var(--text-muted); margin-top:5px; line-height:1.5; }
+
+    /* ── WORKOUT CARD ── */
+    .workout-card { border-radius:var(--radius); padding:20px; margin-bottom:12px; box-shadow:var(--shadow); background:var(--surface); border:1px solid var(--border); }
+    .workout-card.rest-card { background:var(--surface-2); border-style:dashed; box-shadow:none; }
+    .workout-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; }
+    .workout-name { font-family:'Playfair Display',serif; font-size:22px; font-weight:600; }
+    .workout-tag { font-size:12px; color:var(--text-mid); margin-top:3px; }
+    .workout-duration { font-size:12px; color:var(--text-muted); background:var(--bg); padding:4px 10px; border-radius:20px; white-space:nowrap; }
+
+    .together-badge { display:inline-flex; align-items:center; gap:6px; background:linear-gradient(135deg,var(--a-color),var(--w-color)); color:#fff; border-radius:20px; padding:4px 14px; font-size:11px; font-weight:600; margin-bottom:12px; }
+
+    /* ── EXERCISE LIST ── */
+    .exercise-list { display:flex; flex-direction:column; gap:7px; }
+    .exercise-item { display:flex; justify-content:space-between; align-items:center; padding:11px 14px; background:var(--bg); border-radius:11px; }
+    .exercise-name { font-size:14px; font-weight:500; }
+    .exercise-note { font-size:11px; color:var(--text-muted); margin-top:2px; }
+    .exercise-sets { font-size:13px; font-weight:600; color:var(--text-mid); white-space:nowrap; margin-left:12px; }
+
+    .done-btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:12px; margin-top:14px; border-radius:12px; border:1.5px solid var(--border); background:var(--surface); font-family:'Jost',sans-serif; font-size:14px; font-weight:600; color:var(--text-mid); cursor:pointer; transition:all 0.2s; }
+    .done-btn:hover { background:var(--bg); }
+    .done-btn.completed { background:var(--sage-bg); border-color:var(--sage); color:var(--sage); }
+
+    /* ── MEAL CARDS ── */
+    .meal-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px; display:flex; gap:14px; align-items:flex-start; box-shadow:var(--shadow); margin-bottom:9px; }
+    .meal-icon { font-size:26px; width:46px; height:46px; display:flex; align-items:center; justify-content:center; background:var(--bg); border-radius:13px; flex-shrink:0; }
+    .meal-info { flex:1; min-width:0; }
+    .meal-time { font-size:10px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-muted); margin-bottom:3px; }
+    .meal-name { font-size:15px; font-weight:600; margin-bottom:3px; line-height:1.3; }
+    .meal-desc { font-size:12px; color:var(--text-mid); line-height:1.5; }
+    .meal-macros { display:flex; gap:7px; margin-top:9px; flex-wrap:wrap; }
+    .macro-pill { background:var(--bg); border-radius:20px; padding:3px 10px; font-size:11px; font-weight:600; }
+    .macro-pill.protein { color:var(--a-color); }
+    .macro-pill.fiber { color:var(--sage); }
+
+    /* ── PROTEIN BAR ── */
+    .protein-bar { background:var(--bg); border-radius:12px; padding:14px 16px; }
+    .protein-bar-label { display:flex; justify-content:space-between; align-items:baseline; font-size:13px; margin-bottom:8px; }
+    .protein-bar-track { height:7px; background:var(--border); border-radius:4px; overflow:hidden; }
+    .protein-bar-fill { height:100%; border-radius:4px; background:linear-gradient(90deg,var(--a-color),var(--sage)); transition:width 0.7s cubic-bezier(0.34,1.56,0.64,1); }
+    .protein-note { font-size:11px; color:var(--text-muted); margin-top:7px; }
+
+    /* ── SUPPLEMENTS ── */
+    .supplement-item { display:flex; align-items:center; gap:12px; padding:13px 16px; background:var(--surface); border:1px solid var(--border); border-radius:13px; cursor:pointer; transition:background 0.2s, border-color 0.2s; margin-bottom:7px; }
+    .supplement-item.checked { background:#F0F7F1; border-color:var(--sage-light); }
+    .check-circle { width:23px; height:23px; border-radius:50%; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.22s; }
+    .supplement-item.checked .check-circle { background:var(--sage); border-color:var(--sage); }
+    .check-circle svg { width:11px; height:11px; opacity:0; transition:opacity 0.2s; stroke:#fff; }
+    .supplement-item.checked .check-circle svg { opacity:1; }
+    .supp-icon { font-size:20px; flex-shrink:0; }
+    .supp-name { font-size:14px; font-weight:600; }
+    .supp-desc { font-size:11.5px; color:var(--text-muted); margin-top:2px; line-height:1.4; }
+    .supp-progress { text-align:center; margin-top:12px; font-size:13px; color:var(--text-muted); }
+
+    /* ── TIMELINE ── */
+    .timeline { position:relative; padding-left:34px; }
+    .timeline::before { content:''; position:absolute; left:11px; top:10px; bottom:10px; width:1.5px; background:linear-gradient(to bottom, var(--sage-light), transparent); }
+    .timeline-item { position:relative; margin-bottom:18px; }
+    .timeline-dot { position:absolute; left:-27px; top:5px; width:10px; height:10px; border-radius:50%; background:var(--sage); border:2px solid var(--bg); box-shadow:0 0 0 2px var(--sage-light); }
+    .timeline-time { font-size:10.5px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:2px; }
+    .timeline-text { font-size:13.5px; color:var(--text-mid); line-height:1.5; }
+    .timeline-text strong { color:var(--text); font-weight:600; }
+
+    /* ── WEEK GRID ── */
+    .week-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-bottom:20px; }
+    .week-day { aspect-ratio:1; border-radius:11px; border:1.5px solid var(--border); background:var(--surface); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; cursor:pointer; transition:all 0.2s; }
+    .week-day.rest-day { background:var(--surface-2); border-style:dashed; }
+    .week-day.selected { border-color:var(--sage); background:var(--sage-bg); }
+    .week-day.is-today { border-color:var(--terra); }
+    .week-day-label { font-size:9px; font-weight:600; text-transform:uppercase; color:var(--text-muted); }
+    .week-day-dot { width:7px; height:7px; border-radius:50%; background:var(--sage-light); }
+    .week-day.rest-day .week-day-dot { background:var(--border); }
+    .week-day.selected .week-day-label { color:var(--sage); }
+    .week-day.is-today .week-day-label { color:var(--terra); }
+
+    /* ── DAY PICKER ── */
+    .day-picker { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:4px; margin-bottom:16px; }
+    .day-picker::-webkit-scrollbar { display:none; }
+    .day-chip { flex-shrink:0; width:42px; height:42px; border-radius:12px; border:1.5px solid var(--border); background:var(--surface); font-family:'Jost',sans-serif; font-size:14px; font-weight:600; color:var(--text-mid); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.2s; }
+    .day-chip.active { background:var(--sage); border-color:var(--sage); color:#fff; }
+    .day-chip.is-today-chip:not(.active) { border-color:var(--terra); color:var(--terra); }
+
+    /* ── MACRO SUMMARY ── */
+    .macro-summary { display:flex; }
+    .macro-cell { flex:1; text-align:center; padding:10px 4px; }
+    .macro-cell + .macro-cell { border-left:1px solid var(--border); }
+    .macro-val { font-size:22px; font-weight:700; line-height:1.1; }
+    .macro-lbl { font-size:10px; color:var(--text-muted); font-weight:500; margin-top:4px; text-transform:uppercase; letter-spacing:0.06em; }
+
+    /* ── WEEKLY SCHEDULE TABLE ── */
+    .schedule-row { display:flex; justify-content:space-between; align-items:center; padding:11px 0; border-bottom:1px solid var(--border); }
+    .schedule-row:last-child { border-bottom:none; }
+    .schedule-day { font-size:13px; font-weight:600; }
+    .schedule-detail { font-size:11px; color:var(--text-muted); margin-top:2px; }
+    .schedule-type { font-size:12px; font-weight:600; }
+
+    /* ── PROFILE SECTION HEADER ── */
+    .profile-section-header { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+    .profile-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(10px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+    .card, .meal-card, .supplement-item, .workout-card { animation:fadeUp 0.28s ease both; }
+
+    /* ── MEAL NOTES CARD ── */
+    .meal-notes { background:linear-gradient(135deg, rgba(92,122,95,0.07), rgba(92,122,95,0.02)); border:1px solid var(--sage-light); border-radius:var(--radius); padding:16px; margin-top:10px; }
+    .meal-notes-title { font-size:11px; font-weight:600; color:var(--sage); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.07em; }
+    .meal-notes-body { font-size:13px; color:var(--text-mid); line-height:1.75; }
+
+    /* ── REST DAY CARD ── */
+    .rest-day-inner { text-align:center; padding:20px 16px; }
+    .rest-day-emoji { font-size:44px; margin-bottom:12px; }
+    .rest-day-title { font-family:'Playfair Display',serif; font-size:22px; margin-bottom:6px; }
+    .rest-day-sub { font-size:13.5px; color:var(--text-muted); line-height:1.6; }
+
+    /* ── INGREDIENTS ── */
+    .ingr-btn { display:flex; align-items:center; gap:6px; margin-top:10px; padding:7px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg); font-family:'Jost',sans-serif; font-size:12px; font-weight:600; color:var(--text-mid); cursor:pointer; transition:all 0.18s; }
+    .ingr-btn:hover { background:var(--surface-2); }
+    .ingr-panel { margin-top:10px; border-top:1px solid var(--border); padding-top:10px; display:none; }
+    .ingr-header { display:flex; justify-content:space-between; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); padding-bottom:6px; margin-bottom:4px; border-bottom:1px dashed var(--border); }
+    .ingr-row { display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid var(--border); }
+    .ingr-row:last-child { border-bottom:none; }
+    .ingr-name { font-size:13px; color:var(--text-mid); }
+    .ingr-qty { font-size:13px; font-weight:700; }
+    .ingr-both { display:flex; gap:12px; }
+    .ingr-chums { color:var(--w-color); font-size:12px; font-weight:700; }
+    .ingr-abhi  { color:var(--a-color); font-size:12px; font-weight:700; }
+    .cal-tag { display:inline-block; font-size:10px; font-weight:600; padding:2px 8px; border-radius:10px; margin-left:6px; }
+    /* ── WATER TRACKER ── */
+    .water-grid { display:flex; gap:7px; flex-wrap:wrap; margin-top:10px; }
+    .water-glass { width:32px; height:38px; border-radius:4px 4px 8px 8px; border:2px solid var(--border); background:var(--bg); cursor:pointer; display:flex; align-items:flex-end; overflow:hidden; transition:border-color 0.18s; position:relative; }
+    .water-glass.filled { border-color:#5A8A9A; }
+    .water-fill { width:100%; background:linear-gradient(180deg,#7ABFCF,#5A8A9A); transition:height 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+    .water-glass:not(.filled) .water-fill { height:0; }
+    .water-glass.filled .water-fill { height:100%; }
+    /* ── SCAN CARD ── */
+    .scan-metric { display:flex; flex-direction:column; align-items:center; flex:1; padding:8px 4px; }
+    .scan-val { font-family:'Playfair Display',serif; font-size:20px; font-weight:700; }
+    .scan-lbl { font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em; margin-top:2px; text-align:center; }
+    .scan-range { font-size:10px; font-weight:600; margin-top:3px; padding:2px 7px; border-radius:10px; }
+    .scan-high { color:#C4714E; background:rgba(196,113,78,0.1); }
+    .scan-ok   { color:var(--sage); background:rgba(92,122,95,0.1); }
+    .scan-bar-track { height:6px; border-radius:3px; background:var(--border); margin-top:8px; overflow:hidden; }
+    .scan-bar-fill  { height:100%; border-radius:3px; transition:width 0.6s; }
+    /* ── FOOD ANALYSER ── */
+    .fab { position:fixed; bottom:84px; right:18px; width:52px; height:52px; border-radius:50%; background:linear-gradient(135deg,var(--terra),#E8A96A); border:none; color:#fff; font-size:22px; cursor:pointer; box-shadow:0 4px 16px rgba(196,113,78,0.45); display:flex; align-items:center; justify-content:center; z-index:50; transition:transform 0.2s; }
+    .fab:active { transform:scale(0.92); }
+    .analyser-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:100; display:flex; align-items:flex-end; opacity:0; pointer-events:none; transition:opacity 0.25s; }
+    .analyser-overlay.open { opacity:1; pointer-events:all; }
+    .analyser-sheet { background:var(--surface); border-radius:22px 22px 0 0; width:100%; max-height:92vh; overflow-y:auto; padding:0 0 32px; transform:translateY(40px); transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+    .analyser-overlay.open .analyser-sheet { transform:translateY(0); }
+    .analyser-handle { width:40px; height:4px; background:var(--border); border-radius:2px; margin:12px auto 20px; }
+    .analyser-header { padding:0 20px 16px; border-bottom:1px solid var(--border); }
+    .analyser-body { padding:16px 20px; }
+    .photo-drop { border:2px dashed var(--border); border-radius:16px; min-height:180px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; cursor:pointer; position:relative; overflow:hidden; background:var(--bg); transition:border-color 0.2s; }
+    .photo-drop:hover { border-color:var(--terra); }
+    .photo-drop input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; }
+    .photo-drop img { width:100%; height:220px; object-fit:cover; border-radius:14px; display:none; }
+    .photo-drop img.visible { display:block; }
+    .photo-placeholder { display:flex; flex-direction:column; align-items:center; gap:6px; }
+    .analyse-btn { width:100%; margin-top:14px; padding:14px; border-radius:14px; border:none; background:linear-gradient(135deg,var(--terra),#E8A96A); color:#fff; font-family:'Jost',sans-serif; font-size:15px; font-weight:700; cursor:pointer; letter-spacing:0.02em; transition:opacity 0.2s; }
+    .analyse-btn:disabled { opacity:0.5; cursor:not-allowed; }
+    .analyser-result { margin-top:16px; border-radius:14px; background:var(--bg); padding:14px; display:none; }
+    .analyser-result.visible { display:block; }
+    .food-item-row { display:flex; justify-content:space-between; align-items:baseline; padding:6px 0; border-bottom:1px solid var(--border); font-size:13px; }
+    .food-item-row:last-child { border:none; }
+    .apikey-row { display:flex; gap:8px; margin-bottom:14px; }
+    .apikey-input { flex:1; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--bg); font-family:'Jost',sans-serif; font-size:13px; color:var(--text-dark); }
+    .apikey-save { padding:10px 16px; border-radius:10px; border:none; background:var(--sage); color:#fff; font-family:'Jost',sans-serif; font-size:13px; font-weight:600; cursor:pointer; }
+    .spin { display:inline-block; animation:spin 1s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div class="logo"><span style="color:var(--a-color)">abhi</span><span style="color:var(--border);font-size:26px">-</span><span style="color:var(--w-color)">chums</span></div>
+      <div class="date-pill" id="datePill"></div>
+    </div>
+    <div class="profile-toggle">
+      <button class="profile-btn active" data-profile="abhishek" onclick="setProfile('abhishek')">Abhishek</button>
+      <button class="profile-btn" data-profile="wife" onclick="setProfile('wife')">Chums</button>
+      <button class="profile-btn" data-profile="both" onclick="setProfile('both')">Together</button>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <button class="nav-btn active" data-tab="today" onclick="setTab('today')">Today</button>
+    <button class="nav-btn" data-tab="workouts" onclick="setTab('workouts')">Workouts</button>
+    <button class="nav-btn" data-tab="meals" onclick="setTab('meals')">Meals</button>
+    <button class="nav-btn" data-tab="supplements" onclick="setTab('supplements')">Supplements</button>
+  </nav>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <div class="tab-content active" id="tab-today"><div id="today-content"></div></div>
+    <div class="tab-content" id="tab-workouts"><div id="workouts-content"></div></div>
+    <div class="tab-content" id="tab-meals"><div id="meals-content"></div></div>
+    <div class="tab-content" id="tab-supplements"><div id="supplements-content"></div></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════
+
+// Schedule: Mon Tue Thu Sat Sun = workout | Wed Fri = rest
+const WORKOUTS = {
+  abhishek: {
+    0: null, // Sunday REST
+    1: { name:'Push Day', tag:'Chest · Biceps', color:'#3D7A8A', duration:'60–70 min',
+      exercises:[
+        { name:'Barbell Bench Press',    sets:4, reps:'8–10',   note:'Full range, controlled descent' },
+        { name:'Incline DB Press',       sets:3, reps:'10–12',  note:'30° incline' },
+        { name:'Cable Chest Flyes',      sets:3, reps:'15',     note:'Squeeze hard at peak' },
+        { name:'Barbell Curls',          sets:3, reps:'10–12',  note:'Full supination' },
+        { name:'Incline DB Curls',       sets:3, reps:'12',     note:'Arms behind body, full stretch' },
+        { name:'Hammer Curls',           sets:3, reps:'12–15',  note:'Alternating, brachialis focus' },
+      ]},
+    2: { name:'Pull Day', tag:'Back · Triceps', color:'#6B5A8A', duration:'60–75 min',
+      exercises:[
+        { name:'Deadlifts',              sets:4, reps:'6–8',    note:'Form first always' },
+        { name:'Barbell Rows',           sets:3, reps:'10–12',  note:'Overhand grip, row to waist' },
+        { name:'Lat Pulldowns',          sets:3, reps:'12–15',  note:'Wide grip, full stretch' },
+        { name:'Seated Cable Rows',      sets:3, reps:'12–15',  note:'Close grip' },
+        { name:'Tricep Pushdowns',       sets:3, reps:'12–15',  note:'Cable rope, full lockout' },
+        { name:'Skull Crushers',         sets:3, reps:'10–12',  note:'EZ bar' },
+        { name:'Overhead Tri Extension', sets:3, reps:'12',     note:'DB or cable, long head focus' },
+      ]},
+    3: { name:'Shoulders + Abs', tag:'Delts · Traps · Core', color:'#8A5A3A', duration:'60–70 min',
+      exercises:[
+        { name:'Barbell Overhead Press', sets:4, reps:'8–10',   note:'Standing, full lockout' },
+        { name:'Lateral Raises',         sets:3, reps:'15–20',  note:'Strict form, no swinging' },
+        { name:'Front Raises',           sets:3, reps:'12',     note:'Alternating, controlled' },
+        { name:'Face Pulls',             sets:3, reps:'15–20',  note:'Rope attachment, rear delts' },
+        { name:'Arnold Press',           sets:3, reps:'12',     note:'Full rotation' },
+        { name:'Plank Hold',             sets:3, reps:'60 sec', note:'Hollow body, no sag' },
+        { name:'Hanging Leg Raises',     sets:3, reps:'12–15',  note:'Controlled, no kipping' },
+        { name:'Russian Twists',         sets:3, reps:'20 reps',note:'With weight plate' },
+        { name:'Ab Wheel Rollout',       sets:3, reps:'10',     note:'Keep lower back flat' },
+      ]},
+    4: null, // Thursday REST
+    5: { name:'Push + Pull', tag:'Chest · Back · Biceps · Triceps', color:'#5C7A5F', duration:'75–90 min',
+      exercises:[
+        { name:'Barbell Bench Press',    sets:3, reps:'8–10',   note:'Chest focus' },
+        { name:'Barbell Rows',           sets:3, reps:'10–12',  note:'Row to waist' },
+        { name:'Incline DB Press',       sets:3, reps:'10–12',  note:'30° incline' },
+        { name:'Lat Pulldowns',          sets:3, reps:'12–15',  note:'Wide grip, full stretch' },
+        { name:'Barbell Curls',          sets:3, reps:'10–12',  note:'After back — fresh biceps' },
+        { name:'Tricep Pushdowns',       sets:3, reps:'12–15',  note:'After chest — fresh triceps' },
+        { name:'Hammer Curls',           sets:2, reps:'12',     note:'Finisher' },
+        { name:'Skull Crushers',         sets:2, reps:'10–12',  note:'Finisher' },
+      ]},
+    6: { name:'Leg Day', tag:'Quads · Hamstrings · Glutes · Calves', color:'#8A6A3A', duration:'70–80 min',
+      exercises:[
+        { name:'Barbell Squats',         sets:4, reps:'8–10',   note:'Below parallel, chest up' },
+        { name:'Romanian Deadlifts',     sets:3, reps:'10–12',  note:'Feel the hamstring stretch' },
+        { name:'Leg Press',              sets:3, reps:'12–15',  note:'High foot placement' },
+        { name:'Walking Lunges',         sets:3, reps:'12 each',note:'Dumbbells, engage core' },
+        { name:'Leg Curls',              sets:3, reps:'15',     note:'Machine, slow negatives' },
+        { name:'Calf Raises',            sets:4, reps:'20–25',  note:'Full range of motion' },
+      ]},
+  },
+  wife: {
+    0: { name:'Leg Day', tag:'Quads · Hamstrings · Glutes', color:'#6A8A5A', duration:'55–65 min',
+      exercises:[
+        { name:'Goblet Squats',       sets:4, reps:'12–15',       note:'DB at chest, deep squat' },
+        { name:'Hip Thrusts',         sets:4, reps:'15',          note:'Bench, squeeze at top' },
+        { name:'Leg Press',           sets:3, reps:'15',          note:'High foot placement' },
+        { name:'Leg Curls',           sets:3, reps:'12–15',       note:'Machine, slow negatives' },
+        { name:'Walking Lunges',      sets:3, reps:'12 each',     note:'DBs, engage core' },
+        { name:'Calf Raises',         sets:3, reps:'20',          note:'Full range' },
+      ]},
+    1: { name:'Back Day', tag:'Lats · Rhomboids · Rear Delts', color:'#7A5A8A', duration:'50–60 min',
+      exercises:[
+        { name:'Lat Pulldown',        sets:3, reps:'12–15',       note:'Wide grip, full stretch' },
+        { name:'Seated Cable Row',    sets:3, reps:'12–15',       note:'Close grip' },
+        { name:'Single-Arm DB Row',   sets:3, reps:'12 each',     note:'Brace core' },
+        { name:'Face Pulls',          sets:3, reps:'15–20',       note:'Rope attachment' },
+        { name:'Reverse Flyes',       sets:3, reps:'15',          note:'Rear delts, light weight' },
+        { name:'Superman Hold',       sets:3, reps:'12',          note:'Lower back strength' },
+      ]},
+    2: { name:'Chest Day', tag:'Pecs · Front Delts', color:'#9A5A7A', duration:'50–60 min',
+      exercises:[
+        { name:'DB Bench Press',      sets:3, reps:'10–12',       note:'Full range of motion' },
+        { name:'Incline DB Press',    sets:3, reps:'12',          note:'30° incline' },
+        { name:'Cable Chest Flyes',   sets:3, reps:'15',          note:'Squeeze at peak' },
+        { name:'Push-Ups',            sets:3, reps:'10–15',       note:'To failure if needed' },
+        { name:'DB Pullover',         sets:3, reps:'12',          note:'Stretches chest & lats' },
+      ]},
+    3: null, // Wednesday REST
+    4: { name:'Arms Day', tag:'Biceps · Triceps', color:'#8A5A3A', duration:'45–55 min',
+      exercises:[
+        { name:'DB Bicep Curls',      sets:3, reps:'12–15',       note:'Full supination' },
+        { name:'Hammer Curls',        sets:3, reps:'12',          note:'Alternating' },
+        { name:'Cable Curls',         sets:3, reps:'15',          note:'Peak squeeze' },
+        { name:'Tricep Pushdowns',    sets:3, reps:'12–15',       note:'Rope attachment' },
+        { name:'Overhead Tri Extension',sets:3,reps:'12',         note:'DB or cable' },
+        { name:'Diamond Push-Ups',    sets:2, reps:'10–12',       note:'Bodyweight finisher' },
+      ]},
+    5: null, // Friday REST
+    6: { name:'Shoulder Day', tag:'Delts · Traps', color:'#5A7A8A', duration:'50–60 min',
+      exercises:[
+        { name:'DB Shoulder Press',   sets:4, reps:'10–12',       note:'Seated, controlled' },
+        { name:'Lateral Raises',      sets:3, reps:'15–20',       note:'Light, strict form' },
+        { name:'Front Raises',        sets:3, reps:'12',          note:'Alternating' },
+        { name:'Face Pulls',          sets:3, reps:'15–20',       note:'Rear delts' },
+        { name:'DB Shrugs',           sets:3, reps:'15',          note:'Traps' },
+        { name:'Arnold Press',        sets:3, reps:'12',          note:'Full rotation' },
+      ]},
+  },
+};
+
+const DAILY_CORE = [
+  { name:'Plank Hold',        sets:2, reps:'45–60 sec',  note:'Every day, no skip' },
+  { name:'Dead Bug',          sets:2, reps:'10 each side',note:'Breathe out on extend' },
+  { name:'Russian Twists',    sets:2, reps:'20 reps',    note:'With weight plate' },
+  { name:'Bicycle Crunches',  sets:2, reps:'20 reps',    note:'Slow & controlled' },
+];
+
+const DAILY_CARDIO = [
+  { time:'After Breakfast', walk:'10 min',  note:'Easy pace, aids digestion' },
+  { time:'After Lunch',     walk:'10 min',  note:'Helps manage blood sugar' },
+  { time:'After Dinner',    walk:'20 min',  note:'Most important — boosts fat burn' },
+];
+
+// ── Chums makes salad for both every day ──────────────────────────────────────
+// Base salad: carrot · broccoli · baby corn · cherry tomatoes · lettuce ·
+//             spinach · edamame · cabbage · quinoa/rice · soy · vinegar · mustard · dressing
+// Protein rotates across 15 days: eggs → tofu → paneer → chana → black beans
+//
+// Calories per person:
+//   Base veggies + grain + dressing ≈ Chums 302 kcal · Abhi 385 kcal
+//   Protein adds on top (same qty for both — portion difference is in veggies/grain)
+//
+// Reduction tips:
+//   🔴 Dressing (20ml) = ~80 kcal hidden hit — measure it, don't pour
+//   🟡 Paneer is highest-cal protein — reduce to 50g or swap to eggs on heavy workout days
+//   🟢 Tofu & eggs are lowest-cal choices — use on rest days or when dinner is heavy
+// ─────────────────────────────────────────────────────────────────────────────
+
+function _makeLunch(protein, grain) {
+  const gName = grain === 'quinoa' ? 'Quinoa' : 'Rice';
+  const P = {
+    eggs:      { label:'Boiled Eggs',     qty:'2 eggs', qtyX:'2 eggs', cal:156, prot:12, tip:'Best choice — lowest cal protein. Dressing is the only hidden hit; measure 20ml.' },
+    tofu:      { label:'Tofu (pan-fried)',qty:'100g',   qtyX:'100g',   cal:76,  prot:8,  tip:'Lowest calorie day — great for rest days or when dinner is heavy. Add extra edamame for protein.' },
+    paneer:    { label:'Grilled Paneer',  qty:'60g',    qtyX:'60g',    cal:160, prot:9,  tip:'Paneer is the highest-cal protein. Skip the quinoa or reduce to 25g to stay on target.' },
+    chana:     { label:'Chickpeas',       qty:'100g',   qtyX:'100g',   cal:164, prot:9,  tip:'Filling and high-fibre. Reduce dressing to 15ml to save ~40 kcal.' },
+    blackbean: { label:'Black Beans',     qty:'100g',   qtyX:'100g',   cal:132, prot:9,  tip:'High protein & fibre combo. Keep the dressing measured — easily the biggest variable.' },
+  };
+  const p = P[protein];
+  return {
+    name: 'Chums Salad Bowl',
+    desc: `${p.label} · ${gName} · Soy-mustard-vinegar dressing`,
+    cal: 302 + p.cal,
+    cal1800: 365 + p.cal,
+    protein: 8 + p.prot,
+    fiber: 9,
+    icon: '🥗',
+    reduceTip: p.tip,
+    ingredients: [
+      {item:'Carrot (sliced)',      qty:'40g',   qtyX:'50g'   },
+      {item:'Broccoli florets',    qty:'50g',   qtyX:'65g'   },
+      {item:'Baby corn',           qty:'2 pcs', qtyX:'3 pcs' },
+      {item:'Cherry tomatoes',     qty:'2 pcs', qtyX:'3 pcs' },
+      {item:'Lettuce',             qty:'30g',   qtyX:'40g'   },
+      {item:'Spinach',             qty:'30g',   qtyX:'40g'   },
+      {item:'Edamame (shelled)',   qty:'40g',   qtyX:'55g'   },
+      {item:'Cabbage (shredded)',  qty:'40g',   qtyX:'50g'   },
+      {item:`${gName} (cooked)`,   qty:'40g',   qtyX:'50g'   },
+      {item:p.label,               qty:p.qty,   qtyX:p.qtyX  },
+      {item:'Soy sauce',           qty:'10ml',  qtyX:'10ml'  },
+      {item:'Apple cider vinegar', qty:'5ml',   qtyX:'5ml'   },
+      {item:'Mustard',             qty:'5g',    qtyX:'5g'    },
+      {item:'Salad dressing',      qty:'20ml',  qtyX:'25ml'  },
+    ]
+  };
+}
+
+// qty = 1600 kcal (Chums) · qtyX = 1800 kcal (Abhishek)
+const MEALS = [
+ {day:1,
+  breakfast:{name:'Overnight Oats', desc:'Soaked in milk · strawberry · apple · badam · walnuts · pumpkin seeds', cal:415, cal1800:490, protein:18, fiber:12, icon:'🥣', type:'oats',
+   ingredients:[
+    {item:'Rolled oats',       qty:'40g',    qtyX:'55g'   },
+    {item:'Full-fat milk',     qty:'150ml',  qtyX:'200ml' },
+    {item:'Strawberries',      qty:'60g',    qtyX:'80g'   },
+    {item:'Apple (chopped)',   qty:'100g',   qtyX:'130g'  },
+    {item:'Almonds (badam)',   qty:'6 pcs',  qtyX:'8 pcs' },
+    {item:'Walnuts',           qty:'2 pcs',  qtyX:'2 pcs' },
+    {item:'Pumpkin seeds',     qty:'1½ tsp', qtyX:'2 tsp' },
+   ]},
+  lunch:_makeLunch('eggs', 'quinoa'),
+  dinner:{name:'Dal Tadka + 2 Roti', desc:'Aloo palak & cucumber raita', cal:520, cal1800:620, protein:24, fiber:10, icon:'🍛',
+   ingredients:[
+    {item:'Mixed dal (cooked)', qty:'200g',  qtyX:'260g'  },
+    {item:'Whole wheat roti',   qty:'2 (60g ea)', qtyX:'3 (60g ea)'},
+    {item:'Spinach (palak)',    qty:'100g',  qtyX:'120g'  },
+    {item:'Potato (aloo)',      qty:'50g',   qtyX:'60g'   },
+    {item:'Low-fat curd',       qty:'100g',  qtyX:'100g'  },
+    {item:'Ghee (tadka)',       qty:'3g',    qtyX:'5g'    },
+   ]}},
+ {day:2,
+  breakfast:{name:'Avocado Toast', desc:'Poached eggs & everything bagel seasoning', cal:400, cal1800:480, protein:22, fiber:9, icon:'🥑', type:'avocado',
+   ingredients:[
+    {item:'Whole grain bread',  qty:'55g',   qtyX:'75g'   },
+    {item:'Avocado',            qty:'70g',   qtyX:'90g'   },
+    {item:'Eggs',               qty:'2',     qtyX:'3'     },
+    {item:'Everything seasoning',qty:'1 tsp',qtyX:'1 tsp' },
+    {item:'Lemon juice',        qty:'5ml',   qtyX:'5ml'   },
+   ]},
+  lunch:_makeLunch('tofu', 'rice'),
+  dinner:{name:'Rajma Chawal', desc:'Kidney bean curry, jeera rice & kachumber salad', cal:540, cal1800:620, protein:28, fiber:16, icon:'🍛',
+   ingredients:[
+    {item:'Kidney beans (cooked)',qty:'180g', qtyX:'230g'  },
+    {item:'Basmati rice (cooked)',qty:'150g', qtyX:'180g'  },
+    {item:'Tomato-onion gravy',   qty:'100g', qtyX:'120g'  },
+    {item:'Kachumber salad',      qty:'100g', qtyX:'100g'  },
+    {item:'Ghee',                 qty:'3g',   qtyX:'5g'    },
+   ]}},
+ {day:3,
+  breakfast:{name:'Overnight Oats', desc:'Soaked in milk · blueberry · apple · badam · walnuts · pumpkin seeds + almond butter', cal:430, cal1800:510, protein:19, fiber:11, icon:'🥣', type:'oats',
+   ingredients:[
+    {item:'Rolled oats',        qty:'40g',   qtyX:'55g'   },
+    {item:'Full-fat milk',      qty:'150ml', qtyX:'200ml' },
+    {item:'Blueberries',        qty:'60g',   qtyX:'80g'   },
+    {item:'Apple (chopped)',    qty:'100g',  qtyX:'130g'  },
+    {item:'Almonds (badam)',    qty:'6 pcs', qtyX:'8 pcs' },
+    {item:'Walnuts',            qty:'2 pcs', qtyX:'2 pcs' },
+    {item:'Pumpkin seeds',      qty:'1½ tsp',qtyX:'2 tsp' },
+    {item:'Almond butter',      qty:'10g',   qtyX:'15g'   },
+    {item:'Cinnamon',           qty:'¼ tsp', qtyX:'¼ tsp' },
+   ]},
+  lunch:_makeLunch('paneer', 'quinoa'),
+  dinner:{name:'Paneer Bhurji + 2 Roti', desc:'Whole wheat roti & mint-cucumber raita', cal:540, cal1800:620, protein:34, fiber:7, icon:'🍛',
+   ingredients:[
+    {item:'Paneer (crumbled)',  qty:'150g',  qtyX:'200g'  },
+    {item:'Whole wheat roti',   qty:'2 (60g ea)', qtyX:'3 (60g ea)'},
+    {item:'Onion',              qty:'60g',   qtyX:'80g'   },
+    {item:'Tomato',             qty:'80g',   qtyX:'100g'  },
+    {item:'Low-fat curd (raita)',qty:'80g',  qtyX:'80g'   },
+    {item:'Ghee',               qty:'3g',    qtyX:'5g'    },
+   ]}},
+ {day:4,
+  breakfast:{name:'Avocado Toast', desc:'Scrambled eggs, cherry tomatoes & microgreens', cal:400, cal1800:480, protein:24, fiber:10, icon:'🥑', type:'avocado',
+   ingredients:[
+    {item:'Whole grain bread',  qty:'55g',   qtyX:'75g'   },
+    {item:'Avocado',            qty:'70g',   qtyX:'90g'   },
+    {item:'Eggs',               qty:'2',     qtyX:'3'     },
+    {item:'Cherry tomatoes',    qty:'50g',   qtyX:'60g'   },
+    {item:'Microgreens',        qty:'20g',   qtyX:'20g'   },
+   ]},
+  lunch:_makeLunch('chana', 'rice'),
+  dinner:{name:'Chana Masala + Jeera Rice', desc:'Chickpea curry with aromatic rice', cal:540, cal1800:620, protein:26, fiber:14, icon:'🍛',
+   ingredients:[
+    {item:'Chickpeas (cooked)', qty:'200g',  qtyX:'250g'  },
+    {item:'Jeera rice (cooked)',qty:'150g',  qtyX:'180g'  },
+    {item:'Tomato-onion gravy', qty:'100g',  qtyX:'120g'  },
+    {item:'Low-fat curd',       qty:'50g',   qtyX:'50g'   },
+    {item:'Ghee',               qty:'3g',    qtyX:'5g'    },
+   ]}},
+ {day:5,
+  breakfast:{name:'Overnight Oats', desc:'Soaked in milk · strawberry · apple · badam · walnuts · pumpkin seeds + flaxseeds', cal:420, cal1800:495, protein:18, fiber:14, icon:'🥣', type:'oats',
+   ingredients:[
+    {item:'Rolled oats',        qty:'40g',   qtyX:'55g'   },
+    {item:'Full-fat milk',      qty:'150ml', qtyX:'200ml' },
+    {item:'Strawberries',       qty:'80g',   qtyX:'100g'  },
+    {item:'Apple (chopped)',    qty:'100g',  qtyX:'130g'  },
+    {item:'Almonds (badam)',    qty:'6 pcs', qtyX:'8 pcs' },
+    {item:'Walnuts',            qty:'2 pcs', qtyX:'2 pcs' },
+    {item:'Pumpkin seeds',      qty:'1½ tsp',qtyX:'2 tsp' },
+    {item:'Flaxseeds',          qty:'1 tsp', qtyX:'1 tsp' },
+   ]},
+  lunch:_makeLunch('blackbean', 'quinoa'),
+  dinner:{name:'Palak Paneer + 2 Roti', desc:'Creamed spinach & cottage cheese', cal:540, cal1800:620, protein:34, fiber:10, icon:'🍛',
+   ingredients:[
+    {item:'Paneer',             qty:'150g',  qtyX:'200g'  },
+    {item:'Spinach (palak)',    qty:'200g',  qtyX:'250g'  },
+    {item:'Whole wheat roti',   qty:'2 (60g ea)', qtyX:'3 (60g ea)'},
+    {item:'Low-fat cream',      qty:'15g',   qtyX:'20g'   },
+    {item:'Ghee',               qty:'3g',    qtyX:'5g'    },
+   ]}},
+ {day:6,
+  breakfast:{name:'Avocado Toast', desc:'Soft-boiled eggs & fresh arugula', cal:400, cal1800:480, protein:20, fiber:9, icon:'🥑', type:'avocado',
+   ingredients:[
+    {item:'Whole grain bread',  qty:'55g',   qtyX:'75g'   },
+    {item:'Avocado',            qty:'70g',   qtyX:'90g'   },
+    {item:'Eggs (soft-boiled)', qty:'2',     qtyX:'3'     },
+    {item:'Arugula',            qty:'30g',   qtyX:'30g'   },
+    {item:'Lemon juice',        qty:'10ml',  qtyX:'10ml'  },
+   ]},
+  lunch:_makeLunch('eggs', 'rice'),
+  dinner:{name:'Tofu Masala + Brown Rice', desc:'Spiced tofu in tomato-onion gravy', cal:540, cal1800:620, protein:28, fiber:8, icon:'🍛',
+   ingredients:[
+    {item:'Firm tofu',          qty:'200g',  qtyX:'260g'  },
+    {item:'Brown rice (cooked)',qty:'150g',  qtyX:'180g'  },
+    {item:'Tomato-onion gravy', qty:'100g',  qtyX:'120g'  },
+    {item:'Indian spice mix',   qty:'2 tsp', qtyX:'2 tsp' },
+    {item:'Olive oil',          qty:'5ml',   qtyX:'8ml'   },
+   ]}},
+ {day:7,
+  breakfast:{name:'Overnight Oats', desc:'Soaked in milk · blueberry · apple · badam · walnuts · pumpkin seeds + dates', cal:440, cal1800:520, protein:18, fiber:10, icon:'🥣', type:'oats',
+   ingredients:[
+    {item:'Rolled oats',        qty:'40g',   qtyX:'55g'   },
+    {item:'Full-fat milk',      qty:'150ml', qtyX:'200ml' },
+    {item:'Blueberries',        qty:'60g',   qtyX:'80g'   },
+    {item:'Apple (chopped)',    qty:'100g',  qtyX:'130g'  },
+    {item:'Almonds (badam)',    qty:'6 pcs', qtyX:'8 pcs' },
+    {item:'Walnuts',            qty:'2 pcs', qtyX:'2 pcs' },
+    {item:'Pumpkin seeds',      qty:'1½ tsp',qtyX:'2 tsp' },
+    {item:'Medjool dates',      qty:'2 pcs (30g)', qtyX:'3 pcs (45g)'},
+    {item:'Cardamom powder',    qty:'¼ tsp', qtyX:'¼ tsp' },
+   ]},
+  lunch:_makeLunch('tofu', 'quinoa'),
+  dinner:{name:'Masoor Dal + 2 Chapati', desc:'Red lentil dal & cucumber raita', cal:520, cal1800:600, protein:24, fiber:12, icon:'🍛',
+   ingredients:[
+    {item:'Masoor dal (cooked)', qty:'200g', qtyX:'260g'  },
+    {item:'Whole wheat chapati', qty:'2 (60g ea)', qtyX:'3 (60g ea)'},
+    {item:'Low-fat curd (raita)',qty:'100g', qtyX:'100g'  },
+    {item:'Onion',              qty:'50g',   qtyX:'60g'   },
+    {item:'Ghee',               qty:'3g',    qtyX:'5g'    },
+   ]}},
+ {day:8,
+  breakfast:{name:'Avocado Toast', desc:'Fried eggs, red chili flakes & lime', cal:400, cal1800:480, protein:22, fiber:9, icon:'🥑', type:'avocado',
+   ingredients:[
+    {item:'Whole grain bread',  qty:'55g',   qtyX:'75g'   },
+    {item:'Avocado',            qty:'70g',   qtyX:'90g'   },
+    {item:'Eggs (fried)',       qty:'2',     qtyX:'3'     },
+    {item:'Red chili flakes',   qty:'pinch', qtyX:'pinch' },
+    {item:'Lime juice',         qty:'10ml',  qtyX:'10ml'  },
+   ]},
+  lunch:_makeLunch('paneer', 'rice'),
+  dinner:{name:'Paneer Tikka Masala + 2 Roti', desc:'Rich tikka gravy with cottage cheese', cal:540, cal1800:620, protein:36, fiber:8, icon:'🍛',
+   ingredients:[
+    {item:'Paneer',             qty:'150g',  qtyX:'200g'  },
+    {item:'Tikka masala sauce', qty:'150g',  qtyX:'180g'  },
+    {item:'Whole wheat roti',   qty:'2 (60g ea)', qtyX:'3 (60g ea)'},
+    {item:'Low-fat curd',       qty:'50g',   qtyX:'50g'   },
+   ]}},
+ {day:9,
+  breakfast:{name:'Overnight Oats', desc:'Soaked in milk · strawberry · apple · badam · walnuts · pumpkin seeds + mango', cal:430, cal1800:510, protein:18, fiber:11, icon:'🥣', type:'oats',
+   ingredients:[
+    {item:'Rolled oats',        qty:'40g',   qtyX:'55g'   },
+    {item:'Full-fat milk',      qty:'150ml', qtyX:'200ml' },
+    {item:'Fresh mango',        qty:'80g',   qtyX:'100g'  },
+    {item:'Apple (chopped)',    qty:'80g',   qtyX:'100g'  },
+    {item:'Almonds (badam)',    qty:'6 pcs', qtyX:'8 pcs' },
+    {item:'Walnuts',            qty:'2 pcs', qtyX:'2 pcs' },
+    {item:'Pumpkin seeds',      qty:'1½ tsp',qtyX:'2 tsp' },
+    {item:'Coconut flakes',     qty:'10g',   qtyX:'15g'   },
+   ]},
+  lunch:_makeLunch('chana', 'quinoa'),
+  dinner:{name:'Matar Paneer + Jeera Rice', desc:'Green peas & paneer in spiced gravy', cal:520, cal1800:600, protein:30, fiber:12, icon:'🍛',
+   ingredients:[
+    {item:'Paneer',             qty:'130g',  qtyX:'170g'  },
+    {item:'Green peas',         qty:'100g',  qtyX:'130g'  },
+    {item:'Jeera rice (cooked)',qty:'150g',  qtyX:'180g'  },
+    {item:'Tomato-onion gravy', qty:'80g',   qtyX:'100g'  },
+    {item:'Ghee',               qty:'3g',    qtyX:'5g'    },
+   ]}},
+ {day:10,
+  breakfast:{name:'Avocado Toast', desc:'Egg bhurji (Indian scrambled eggs) & green chutney', cal:410, cal1800:490, protein:26, fiber:10, icon:'🥑', type:'avocado',
+   ingredients:[
+    {item:'Whole grain bread',  qty:'55g',   qtyX:'75g'   },
+    {item:'Avocado',            qty:'70g',   qtyX:'90g'   },
+    {item:'Eggs (scrambled)',   qty:'2',     qtyX:'3'     },
+    {item:'Onion (for bhurji)', qty:'20g',   qtyX:'20g'   },
+    {item:'Green chutney',      qty:'20g',   qtyX:'20g'   },
+   ]},
+  lunch:_makeLunch('blackbean', 'rice'),
+  dinner:{name:'Baingan Bharta + Roti + Dal', desc:'Smoky eggplant with yellow lentils', cal:540, cal1800:620, protein:24, fiber:13, icon:'🍛',
+   ingredients:[
+    {item:'Eggplant (roasted)',  qty:'200g', qtyX:'250g'  },
+    {item:'Yellow dal (cooked)', qty:'150g', qtyX:'190g'  },
+    {item:'Whole wheat roti',    qty:'2 (60g ea)', qtyX:'3 (60g ea)'},
+    {item:'Onion + tomato',      qty:'100g', qtyX:'120g'  },
+    {item:'Ghee',                qty:'3g',   qtyX:'5g'    },
+   ]}},
+ {day:11,
+  breakfast:{name:'Overnight Oats', desc:'Soaked in milk · blueberry · apple · badam · walnuts · pumpkin seeds + peanut butter', cal:450, cal1800:530, protein:20, fiber:10, icon:'🥣', type:'oats',
+   ingredients:[
+    {item:'Rolled oats',        qty:'40g',   qtyX:'55g'   },
+    {item:'Full-fat milk',      qty:'150ml', qtyX:'200ml' },
+    {item:'Blueberries',        qty:'60g',   qtyX:'80g'   },
+    {item:'Apple (chopped)',    qty:'100g',  qtyX:'130g'  },
+    {item:'Almonds (badam)',    qty:'6 pcs', qtyX:'8 pcs' },
+    {item:'Walnuts',            qty:'2 pcs', qtyX:'2 pcs' },
+    {item:'Pumpkin seeds',      qty:'1½ tsp',qtyX:'2 tsp' },
+    {item:'Peanut butter',      qty:'15g',   qtyX:'20g'   },
+    {item:'Honey',              qty:'5g',    qtyX:'8g'    },
+   ]},
+  lunch:_makeLunch('eggs', 'quinoa'),
+  dinner:{name:'Soya Chunks Masala + Rice', desc:'High-protein soya in Indian spices', cal:540, cal1800:620, protein:40, fiber:10, icon:'🍛',
+   ingredients:[
+    {item:'Soya chunks (dry)',  qty:'80g',   qtyX:'100g'  },
+    {item:'Rice (cooked)',      qty:'150g',  qtyX:'180g'  },
+    {item:'Tomato-onion gravy', qty:'100g',  qtyX:'120g'  },
+    {item:'Indian spice mix',   qty:'2 tsp', qtyX:'2 tsp' },
+    {item:'Olive oil',          qty:'5ml',   qtyX:'8ml'   },
+   ]}},
+ {day:12,
+  breakfast:{name:'Avocado Toast', desc:'Soft-boiled eggs, microgreens & sea salt', cal:400, cal1800:480, protein:22, fiber:10, icon:'🥑', type:'avocado',
+   ingredients:[
+    {item:'Whole grain bread',  qty:'55g',   qtyX:'75g'   },
+    {item:'Avocado',            qty:'70g',   qtyX:'90g'   },
+    {item:'Eggs (soft-boiled)', qty:'2',     qtyX:'3'     },
+    {item:'Microgreens',        qty:'20g',   qtyX:'20g'   },
+    {item:'Sea salt + pepper',  qty:'pinch', qtyX:'pinch' },
+   ]},
+  lunch:_makeLunch('tofu', 'rice'),
+  dinner:{name:'Dal Makhani + 2 Roti', desc:'Slow-cooked black lentil dal', cal:540, cal1800:620, protein:28, fiber:14, icon:'🍛',
+   ingredients:[
+    {item:'Urad dal (dry)',     qty:'60g',   qtyX:'80g'   },
+    {item:'Rajma (dry)',        qty:'20g',   qtyX:'25g'   },
+    {item:'Whole wheat roti',   qty:'2 (60g ea)', qtyX:'3 (60g ea)'},
+    {item:'Low-fat cream',      qty:'15g',   qtyX:'20g'   },
+    {item:'Butter / ghee',      qty:'5g',    qtyX:'8g'    },
+   ]}},
+ {day:13,
+  breakfast:{name:'Overnight Oats', desc:'Soaked in milk · strawberry · apple · badam · walnuts · pumpkin seeds + chia', cal:415, cal1800:495, protein:18, fiber:13, icon:'🥣', type:'oats',
+   ingredients:[
+    {item:'Rolled oats',        qty:'40g',   qtyX:'55g'   },
+    {item:'Full-fat milk',      qty:'150ml', qtyX:'200ml' },
+    {item:'Strawberries',       qty:'100g',  qtyX:'130g'  },
+    {item:'Apple (chopped)',    qty:'100g',  qtyX:'130g'  },
+    {item:'Almonds (badam)',    qty:'6 pcs', qtyX:'8 pcs' },
+    {item:'Walnuts',            qty:'2 pcs', qtyX:'2 pcs' },
+    {item:'Pumpkin seeds',      qty:'1½ tsp',qtyX:'2 tsp' },
+    {item:'Chia seeds',         qty:'1 tsp', qtyX:'1 tsp' },
+   ]},
+  lunch:_makeLunch('paneer', 'quinoa'),
+  dinner:{name:'Palak Tofu + Jeera Rice', desc:'Creamed spinach with firm tofu', cal:520, cal1800:600, protein:30, fiber:12, icon:'🍛',
+   ingredients:[
+    {item:'Firm tofu',          qty:'200g',  qtyX:'260g'  },
+    {item:'Spinach (palak)',    qty:'200g',  qtyX:'250g'  },
+    {item:'Jeera rice (cooked)',qty:'150g',  qtyX:'180g'  },
+    {item:'Tomato-onion gravy', qty:'80g',   qtyX:'100g'  },
+    {item:'Ghee',               qty:'3g',    qtyX:'5g'    },
+   ]}},
+ {day:14,
+  breakfast:{name:'Avocado Toast', desc:'Scrambled eggs, baby spinach & chili oil', cal:400, cal1800:480, protein:24, fiber:11, icon:'🥑', type:'avocado',
+   ingredients:[
+    {item:'Whole grain bread',  qty:'55g',   qtyX:'75g'   },
+    {item:'Avocado',            qty:'70g',   qtyX:'90g'   },
+    {item:'Eggs (scrambled)',   qty:'2',     qtyX:'3'     },
+    {item:'Baby spinach',       qty:'50g',   qtyX:'60g'   },
+    {item:'Chili oil',          qty:'5ml',   qtyX:'8ml'   },
+   ]},
+  lunch:_makeLunch('chana', 'rice'),
+  dinner:{name:'Chole + 2 Whole Wheat Roti', desc:'Spiced chickpea curry with onion salad', cal:540, cal1800:620, protein:26, fiber:18, icon:'🍛',
+   ingredients:[
+    {item:'Chickpeas (cooked)', qty:'200g',  qtyX:'250g'  },
+    {item:'Whole wheat roti',   qty:'2 (60g ea)', qtyX:'3 (60g ea)'},
+    {item:'Tomato-onion masala',qty:'100g',  qtyX:'120g'  },
+    {item:'Onion salad',        qty:'80g',   qtyX:'80g'   },
+    {item:'Ghee',               qty:'3g',    qtyX:'5g'    },
+   ]}},
+ {day:15,
+  breakfast:{name:'Overnight Oats', desc:'Soaked in milk · blueberry · apple · badam · walnuts · pumpkin seeds + mixed nuts', cal:440, cal1800:520, protein:19, fiber:10, icon:'🥣', type:'oats',
+   ingredients:[
+    {item:'Rolled oats',        qty:'40g',   qtyX:'55g'   },
+    {item:'Full-fat milk',      qty:'150ml', qtyX:'200ml' },
+    {item:'Blueberries',        qty:'60g',   qtyX:'80g'   },
+    {item:'Apple (chopped)',    qty:'100g',  qtyX:'130g'  },
+    {item:'Almonds (badam)',    qty:'6 pcs', qtyX:'8 pcs' },
+    {item:'Walnuts',            qty:'2 pcs', qtyX:'2 pcs' },
+    {item:'Pumpkin seeds',      qty:'1½ tsp',qtyX:'2 tsp' },
+    {item:'Cashews',            qty:'5 pcs', qtyX:'7 pcs' },
+    {item:'Dried cranberries',  qty:'15g',   qtyX:'20g'   },
+   ]},
+  lunch:_makeLunch('blackbean', 'quinoa'),
+  dinner:{name:'Paneer Dosa', desc:'With sambar & coconut chutney', cal:520, cal1800:600, protein:28, fiber:9, icon:'🍛',
+   ingredients:[
+    {item:'Dosa batter',        qty:'150g',  qtyX:'200g'  },
+    {item:'Paneer (filling)',   qty:'100g',  qtyX:'130g'  },
+    {item:'Sambar',             qty:'200ml', qtyX:'250ml' },
+    {item:'Coconut chutney',    qty:'40g',   qtyX:'50g'   },
+    {item:'Ghee (for dosa)',    qty:'3g',    qtyX:'5g'    },
+   ]}},
+];
+
+const SUPPLEMENTS = [
+  { id:'whey',      time:'morning', name:'Whey Protein',           desc:'Post-workout — 25g protein, mix with water',                     icon:'🥤', wifeOnly:false },
+  { id:'creatine',  time:'morning', name:'Creatine Monohydrate',   desc:'5g/day — preserves muscle in calorie deficit',                   icon:'⚡', wifeOnly:false },
+  { id:'omega3',    time:'morning', name:'Omega-3',                 desc:'1000mg with breakfast — reduces inflammation',                   icon:'🫀', wifeOnly:false },
+  { id:'b12',       time:'morning', name:'Vitamin B12',             desc:'Essential for vegetarians — energy & nerve health',              icon:'🔵', wifeOnly:false },
+  { id:'vitd',      time:'morning', name:'Vitamin D3',              desc:'With food — immunity, bone health & mood',                       icon:'☀️', wifeOnly:false },
+  { id:'iron',      time:'morning', name:'Iron Tablet',             desc:'Chums only — take with Vitamin C for absorption',               icon:'💊', wifeOnly:true  },
+  { id:'carnitine', time:'morning', name:'Acetyl L-Carnitine',      desc:'Chums only — 500mg with breakfast · Evolt recommended for fat burn', icon:'🔥', wifeOnly:true  },
+  { id:'bcaa',      time:'workout', name:'BCAA',                    desc:'Chums only — during workout · preserves muscle in deficit',      icon:'💧', wifeOnly:true  },
+  { id:'glutamine', time:'evening', name:'L-Glutamine',             desc:'Chums only — 5g post-workout or before bed · gut & recovery',   icon:'🌿', wifeOnly:true  },
+  { id:'greens',    time:'morning', name:'Greens Powder',           desc:'Chums only — with water before breakfast · lowers visceral fat', icon:'🥬', wifeOnly:true  },
+  { id:'mag',       time:'evening', name:'Magnesium Glycinate',     desc:'300mg before bed — sleep quality & muscle recovery',             icon:'🌙', wifeOnly:false },
+];
+
+// Chums' Evolt 360 body scan baseline — 08 May 2026
+const CHUMS_SCAN = {
+  date: '08 May 2026',
+  weight: 66.7, bf: 31.9, bfGoal: 27,
+  visceralLevel: 9, visceralGoal: 6,
+  bioAge: 32, actualAge: 31,
+  bwi: 7.2, bwiGoal: 8.0,
+  bmr: 1350, tee: 2079,
+  leanMass: 45.4, fatMass: 21.3,
+  torsoFat: 11.58,
+  proteinTarget: { min: 116, max: 124 },
+  macros: { protein: 30, carbs: 35, fat: 35 },
+  abCirc: 81, whr: 0.82,
+};
+
+const PROFILES = {
+  abhishek: { name:'Abhishek', weight:80, goal:75, color:'var(--a-color)' },
+  wife:      { name:'Chums',   weight:67, goal:62, color:'var(--w-color)' },
+};
+
+const DAY_NAMES  = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DAY_FULL   = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTH_NAMES= ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+
+const state = {
+  profile: 'abhishek',
+  tab: 'today',
+  selectedWorkoutDay: new Date().getDay(),
+  selectedMealDay: getTodayMealDay(),
+};
+
+function getTodayMealDay() {
+  const ref  = new Date(2026, 4, 1); // May 1 2026 = Day 1
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  ref.setHours(0,0,0,0);
+  const diff = Math.floor((today - ref) / 86400000);
+  return (((diff % 15) + 15) % 15) + 1;
+}
+
+function todayKey() { return new Date().toISOString().split('T')[0]; }
+
+function isCheckedFor(id, profile) {
+  return localStorage.getItem(`vitae_${profile}_${todayKey()}_${id}`) === 'true';
+}
+
+function toggleCheckFor(id, profile) {
+  const key = `vitae_${profile}_${todayKey()}_${id}`;
+  localStorage.setItem(key, !(localStorage.getItem(key) === 'true'));
+  renderSupplements();
+}
+
+function isWorkoutDone(profile, dayIdx) {
+  return localStorage.getItem(`vitae_${profile}_wo_${todayKey()}_${dayIdx}`) === 'true';
+}
+
+function toggleWorkoutDone(profile, dayIdx) {
+  const key = `vitae_${profile}_wo_${todayKey()}_${dayIdx}`;
+  localStorage.setItem(key, !(localStorage.getItem(key) === 'true'));
+}
+
+function getWater(profile) {
+  return parseInt(localStorage.getItem(`vitae_${profile}_water_${todayKey()}`) || '0');
+}
+function setWater(profile, n) {
+  localStorage.setItem(`vitae_${profile}_water_${todayKey()}`, n);
+}
+function toggleWater(profile, idx) {
+  const cur = getWater(profile);
+  const next = idx < cur ? idx : idx + 1;
+  setWater(profile, next);
+  renderToday();
+}
+
+// ═══════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════
+
+function setProfile(p) {
+  state.profile = p;
+  document.querySelectorAll('.profile-btn').forEach(b => b.classList.toggle('active', b.dataset.profile === p));
+  renderCurrentTab();
+}
+
+function setTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.toggle('active', t.id === `tab-${tab}`));
+  renderCurrentTab();
+}
+
+function renderCurrentTab() {
+  ({ today: renderToday, workouts: renderWorkouts, meals: renderMeals, supplements: renderSupplements })[state.tab]();
+}
+
+// ═══════════════════════════════════════════════════════════
+// TODAY
+// ═══════════════════════════════════════════════════════════
+
+function renderToday() {
+  const now    = new Date();
+  const dow    = now.getDay();
+  const _todayPlan = state.profile === 'wife' ? WORKOUTS.wife : WORKOUTS.abhishek;
+  const workout = _todayPlan[dow];
+  const mealDay = getTodayMealDay();
+  const meal    = MEALS[mealDay - 1];
+  const isGymDay = [0,1,2,4,6].includes(dow);
+  const greeting = now.getHours() < 12 ? 'Good morning' : now.getHours() < 17 ? 'Good afternoon' : 'Good evening';
+  const profileName = state.profile === 'abhishek' ? 'Abhishek' : state.profile === 'wife' ? 'Chums' : 'Together';
+
+  let h = '';
+
+  // Greeting card
+  const showBoth = state.profile === 'both';
+  const profileColor = state.profile === 'abhishek' ? 'var(--a-color)' : state.profile === 'wife' ? 'var(--w-color)' : 'var(--sage)';
+  const pData = showBoth ? null : PROFILES[state.profile];
+  h += `<div class="card" style="margin-bottom:16px">
+    <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px">${greeting}</div>
+    <div class="greeting">${profileName} ✦</div>
+    ${pData ? `
+    <div style="display:flex;align-items:center;gap:16px;margin-top:12px;padding:12px;background:var(--bg);border-radius:12px">
+      <div style="text-align:center">
+        <div style="font-size:22px;font-weight:700;color:${profileColor}">${pData.weight}<span style="font-size:13px;font-weight:400">kg</span></div>
+        <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em">Current</div>
+      </div>
+      <div style="flex:1;height:6px;background:var(--border);border-radius:3px;position:relative">
+        <div style="position:absolute;inset:0;width:${((pData.weight-pData.goal)/5*100).toFixed(0)}%;background:${profileColor};border-radius:3px;opacity:0.3"></div>
+        <div style="position:absolute;right:0;top:-3px;width:12px;height:12px;border-radius:50%;background:var(--sage);border:2px solid white"></div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:22px;font-weight:700;color:var(--sage)">${pData.goal}<span style="font-size:13px;font-weight:400">kg</span></div>
+        <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em">Goal</div>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);margin-top:8px;text-align:center">${pData.weight - pData.goal}kg to lose · ${state.profile === 'abhishek' ? 1750 : 1600} kcal/day · Day ${mealDay}/15</div>
+    ` : `<div class="greeting-sub" style="margin-top:6px">Chums 1600 · Abhi 1750 kcal/day · Day ${mealDay}/15</div>`}
+  </div>`;
+
+  // Workout
+  h += `<div class="section-label">Today's Workout</div>`;
+  if (workout) {
+    const done = isWorkoutDone(state.profile, dow);
+    h += `<div class="workout-card" style="border-left:4px solid ${workout.color}">
+      ${workout.together ? `<div class="together-badge">💑 Together Day</div>` : ''}
+      <div class="workout-header">
+        <div><div class="workout-name">${workout.name}</div><div class="workout-tag">${workout.tag}</div></div>
+        <div class="workout-duration">${workout.duration}</div>
+      </div>
+      <div class="exercise-list">
+        ${workout.exercises.slice(0,4).map(e => `
+          <div class="exercise-item">
+            <div><div class="exercise-name">${e.name}</div>${e.note?`<div class="exercise-note">${e.note}</div>`:''}</div>
+            <div class="exercise-sets">${e.sets}×${e.reps}</div>
+          </div>`).join('')}
+        ${workout.exercises.length > 4 ? `<div style="text-align:center;font-size:12px;color:var(--text-muted);padding:6px 0">+${workout.exercises.length-4} more — see Workouts tab</div>` : ''}
+      </div>
+      <button class="done-btn ${done?'completed':''}" id="todayDoneBtn" onclick="handleTodayDone(${dow})">
+        ${done ? '✓ Workout Completed' : 'Mark as Done'}
+      </button>
+    </div>`;
+  } else {
+    h += `<div class="workout-card rest-card"><div class="rest-day-inner">
+      <div class="rest-day-emoji">🌿</div>
+      <div class="rest-day-title">Rest Day</div>
+      <div class="rest-day-sub">Recovery is where the magic happens.<br>Sleep well. Stay hydrated.</div>
+    </div></div>`;
+  }
+
+  // Day Schedule
+  h += `<div class="section-label">Day Schedule</div><div class="card card-sm">`;
+  if (isGymDay) {
+    if (state.profile !== 'wife') {
+      h += timeline([
+        ['6:30 AM', '<strong>Wake up</strong> — gym day'],
+        ['6:45 AM', '<strong>Head to gym</strong> together 💑'],
+        ['8:15 AM', '<strong>Back home</strong> — protein shake & breakfast'],
+        ['8:40 AM', '🚶 <strong>10 min walk</strong> — after breakfast'],
+        ['9:00 AM', '<strong>Abhishek heads to office</strong>'],
+        ['12:30 PM','<strong>Lunch</strong> — salad prepped by Chums'],
+        ['12:50 PM','🚶 <strong>10 min walk</strong> — after lunch'],
+        ['7:00 PM', '<strong>Home together</strong> — cook Indian dinner'],
+        ['7:50 PM', '🚶 <strong>20 min walk</strong> — after dinner (most important)'],
+        ['8:30 PM', '<strong>Magnesium</strong> then wind down'],
+      ]);
+    } else {
+      h += timeline([
+        ['6:30 AM', '<strong>Wake up</strong> — gym day'],
+        ['6:45 AM', '<strong>Head to gym</strong> together 💑'],
+        ['8:15 AM', '<strong>Back home</strong> — breakfast & prep lunch salad'],
+        ['12:30 PM','<strong>Lunch</strong> — salad bowl'],
+        ['7:00 PM', '<strong>Cook dinner together</strong>'],
+        ['7:50 PM', '🚶 <strong>20 min walk</strong> — after dinner'],
+        ['8:30 PM', '<strong>Magnesium</strong> then wind down'],
+      ]);
+    }
+  } else {
+    if (state.profile !== 'wife') {
+      h += timeline([
+        ['7:30 AM', '<strong>Wake up</strong> — rest day, sleep in'],
+        ['8:00 AM', '<strong>Breakfast</strong> — oats or avocado toast'],
+        ['8:20 AM', '🚶 <strong>10 min walk</strong> — easy morning stroll'],
+        ['9:00 AM', '<strong>Abhishek heads to office</strong>'],
+        ['12:30 PM','<strong>Lunch</strong> — salad prepped by Chums'],
+        ['12:50 PM','🚶 <strong>10 min walk</strong> — after lunch'],
+        ['7:00 PM', '<strong>Home together</strong> — cook Indian dinner'],
+        ['7:50 PM', '🚶 <strong>20 min walk</strong> — after dinner'],
+        ['8:30 PM', '<strong>Magnesium</strong> then wind down'],
+      ]);
+    } else {
+      h += timeline([
+        ['7:30 AM', '<strong>Wake up</strong> — rest day'],
+        ['8:00 AM', '<strong>Breakfast</strong> — oats or avocado toast'],
+        ['12:30 PM','<strong>Lunch</strong> — salad bowl'],
+        ['7:00 PM', '<strong>Cook dinner together</strong>'],
+        ['7:50 PM', '🚶 <strong>20 min walk</strong> — after dinner'],
+        ['8:30 PM', '<strong>Magnesium</strong> then wind down'],
+      ]);
+    }
+  }
+  h += `</div>`;
+
+  // Body Scan Card — Chums / Both
+  if (state.profile !== 'abhishek') {
+    const s = CHUMS_SCAN;
+    const bfPct = ((s.bf - s.bfGoal) / (s.bf - s.bfGoal + 5) * 100).toFixed(0); // rough progress
+    h += `<div class="section-label">Chums · Evolt 360 Baseline <span style="font-size:10px;font-weight:400;color:var(--text-muted)">${s.date}</span></div>
+    <div class="card" style="padding:14px">
+      <div style="display:flex;gap:0;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:12px">
+        <div class="scan-metric">
+          <div class="scan-val" style="color:var(--terra)">${s.bf}%</div>
+          <div class="scan-lbl">Body Fat</div>
+          <div class="scan-range scan-high">Goal ${s.bfGoal}%</div>
+        </div>
+        <div style="width:1px;background:var(--border);margin:4px 0"></div>
+        <div class="scan-metric">
+          <div class="scan-val" style="color:#8A6A3A">${s.visceralLevel}<span style="font-size:12px;font-weight:400">/20</span></div>
+          <div class="scan-lbl">Visceral Fat</div>
+          <div class="scan-range scan-high">Goal &lt;${s.visceralGoal}</div>
+        </div>
+        <div style="width:1px;background:var(--border);margin:4px 0"></div>
+        <div class="scan-metric">
+          <div class="scan-val" style="color:var(--sage)">${s.bwi}<span style="font-size:12px;font-weight:400">/10</span></div>
+          <div class="scan-lbl">BWI Score</div>
+          <div class="scan-range scan-ok">Goal ${s.bwiGoal}+</div>
+        </div>
+        <div style="width:1px;background:var(--border);margin:4px 0"></div>
+        <div class="scan-metric">
+          <div class="scan-val" style="color:var(--a-color)">${s.bioAge}</div>
+          <div class="scan-lbl">Bio Age</div>
+          <div class="scan-range scan-high">Actual ${s.actualAge}</div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Body Fat Progress</div>
+      <div class="scan-bar-track">
+        <div class="scan-bar-fill" style="width:${Math.max(5,((s.bf-s.bfGoal)/s.bf*100+5).toFixed(0))}%;background:linear-gradient(90deg,var(--sage),var(--terra))"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:4px">
+        <span>Current ${s.bf}%</span>
+        <span style="color:var(--terra);font-weight:600">Need to lose ~${(s.fatMass - (s.weight * s.bfGoal/100)).toFixed(1)}kg fat</span>
+        <span>Goal ${s.bfGoal}%</span>
+      </div>
+      <div style="margin-top:10px;padding:8px;background:rgba(196,113,78,0.06);border-radius:8px;border-left:3px solid var(--terra)">
+        <div style="font-size:11px;color:var(--text-mid)">⚠️ <strong>Torso fat: ${s.torsoFat}kg</strong> — biggest focus area. Core work + daily walks are key.</div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:10px">
+        <div style="flex:1;text-align:center;padding:6px;background:var(--bg);border-radius:8px">
+          <div style="font-size:14px;font-weight:700;color:var(--a-color)">${s.bmr}</div>
+          <div style="font-size:10px;color:var(--text-muted)">BMR kcal</div>
+        </div>
+        <div style="flex:1;text-align:center;padding:6px;background:var(--bg);border-radius:8px">
+          <div style="font-size:14px;font-weight:700;color:var(--sage)">${s.tee}</div>
+          <div style="font-size:10px;color:var(--text-muted)">TEE kcal</div>
+        </div>
+        <div style="flex:1;text-align:center;padding:6px;background:var(--bg);border-radius:8px">
+          <div style="font-size:14px;font-weight:700;color:var(--terra)">${s.tee - 1600}</div>
+          <div style="font-size:10px;color:var(--text-muted)">Cal Deficit</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // Water Tracker
+  const waterProfile = state.profile === 'abhishek' ? 'abhishek' : 'wife';
+  const waterGoal = 10;
+  const waterDone = getWater(waterProfile);
+  h += `<div class="section-label">Hydration — ${waterDone}/${waterGoal} glasses today</div>
+  <div class="card" style="padding:14px">
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">Tap to track · 2.5L daily target${state.profile === 'wife' ? ' · Helps lower ECF imbalance' : ''}</div>
+    <div class="water-grid">
+      ${Array.from({length:waterGoal},(_,i) => `
+        <div class="water-glass ${i < waterDone ? 'filled' : ''}" onclick="toggleWater('${waterProfile}',${i})">
+          <div class="water-fill"></div>
+        </div>`).join('')}
+    </div>
+    ${waterDone >= waterGoal ? `<div style="margin-top:8px;font-size:12px;color:var(--sage);font-weight:600">💧 Hydration goal met! Great work.</div>` : ''}
+  </div>`;
+
+  // Meals
+  h += `<div class="section-label">Today's Meals — Day ${mealDay}</div>`;
+  _ingrCardId = 0;
+  h += mealCard('Breakfast · 8:30 AM', meal.breakfast);
+  h += mealCard('Lunch · 12:30 PM', meal.lunch);
+  h += mealCard('Dinner · 7:30 PM', meal.dinner);
+
+  // Daily totals
+  const isAbhi = state.profile === 'abhishek';
+  const calOf = m => isAbhi ? (m.cal1800 || m.cal) : m.cal;
+  const tc  = calOf(meal.breakfast) + calOf(meal.lunch) + calOf(meal.dinner) + 120;
+  const tp  = meal.breakfast.protein + meal.lunch.protein + meal.dinner.protein + 25;
+  const tf  = meal.breakfast.fiber + meal.lunch.fiber + meal.dinner.fiber;
+  const calGoal = isAbhi ? 1750 : 1600;
+  const proteinGoal = isAbhi ? 160 : 120;
+  const remaining = calGoal - tc;
+  // Evolt macro targets for Chums: 30% P / 35% C / 35% F
+  const isChums = state.profile === 'wife';
+  // unused var cleanup
+  const carbGoal  = isChums ? 140 : 180;
+  const fatGoal   = isChums ? 62  : 70;
+  const proteinKcal = tp * 4, carbKcal = carbGoal * 4, fatKcal = fatGoal * 9;
+  h += `<div class="card" style="margin-top:4px">
+    <div class="protein-bar" style="margin-bottom:14px">
+      <div class="protein-bar-label">
+        <span style="font-weight:600;font-size:13px">Daily Calories</span>
+        <span style="color:var(--terra);font-weight:700">${tc} <span style="color:var(--text-muted);font-weight:400;font-size:12px">/ ${calGoal} kcal</span></span>
+      </div>
+      <div class="protein-bar-track">
+        <div class="protein-bar-fill" style="width:${Math.min(100,(tc/calGoal)*100).toFixed(1)}%;background:linear-gradient(90deg,var(--terra),#E8A96A)"></div>
+      </div>
+      <div class="protein-note">${remaining > 0 ? `~${remaining} kcal remaining · use for a healthy snack` : 'At daily limit'}</div>
+    </div>
+    <div style="display:flex">
+      <div class="macro-cell">
+        <div class="macro-val" style="color:var(--a-color)">${tp}g</div>
+        <div class="macro-lbl">Protein</div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:2px">goal ${proteinGoal}g</div>
+      </div>
+      <div style="width:1px;background:var(--border);margin:4px 0"></div>
+      <div class="macro-cell">
+        <div class="macro-val" style="color:#8A6A3A">${carbGoal}g</div>
+        <div class="macro-lbl">Carbs</div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:2px">target</div>
+      </div>
+      <div style="width:1px;background:var(--border);margin:4px 0"></div>
+      <div class="macro-cell">
+        <div class="macro-val" style="color:var(--sage)">${tf}g</div>
+        <div class="macro-lbl">Fiber</div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:2px">goal 30g</div>
+      </div>
+      <div style="width:1px;background:var(--border);margin:4px 0"></div>
+      <div class="macro-cell">
+        <div class="macro-val" style="color:${remaining>0?'var(--sage)':'var(--terra)'}">${remaining > 0 ? remaining : 0}</div>
+        <div class="macro-lbl">Remaining</div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:2px">kcal left</div>
+      </div>
+    </div>
+    ${isChums ? `<div style="margin-top:10px;display:flex;gap:4px;align-items:center">
+      <div style="flex:${CHUMS_SCAN.macros.protein};height:6px;border-radius:3px 0 0 3px;background:var(--a-color);opacity:0.7"></div>
+      <div style="flex:${CHUMS_SCAN.macros.carbs};height:6px;background:#8A6A3A;opacity:0.7"></div>
+      <div style="flex:${CHUMS_SCAN.macros.fat};height:6px;border-radius:0 3px 3px 0;background:var(--sage);opacity:0.7"></div>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:4px;font-size:10px;color:var(--text-muted)">
+      <span style="color:var(--a-color)">■ Protein 30%</span>
+      <span style="color:#8A6A3A">■ Carbs 35%</span>
+      <span style="color:var(--sage)">■ Fat 35%</span>
+    </div>` : ''}
+  </div>`;
+
+  document.getElementById('today-content').innerHTML = h;
+}
+
+function handleTodayDone(dow) {
+  toggleWorkoutDone(state.profile, dow);
+  const done = isWorkoutDone(state.profile, dow);
+  const btn = document.getElementById('todayDoneBtn');
+  if (btn) { btn.textContent = done ? '✓ Workout Completed' : 'Mark as Done'; btn.classList.toggle('completed', done); }
+}
+
+function timeline(items) {
+  return `<div class="timeline">${items.map(([t,text]) => `
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-time">${t}</div>
+      <div class="timeline-text">${text}</div>
+    </div>`).join('')}</div>`;
+}
+
+// Parse qty string → number + unit, sum two qty strings
+function sumQty(a, b) {
+  if (!a || !b) return '—';
+  const norm = s => s.trim().replace('½','.5').replace('¼','.25').replace('¾','.75');
+  const parse = s => { const m = norm(s).match(/^([\d.]+)\s*(.*)/); return m ? { n: parseFloat(m[1]), u: m[2].trim() } : null; };
+  const pA = parse(a), pB = parse(b);
+  if (!pA || !pB || isNaN(pA.n) || isNaN(pB.n)) return `${a} + ${b}`;
+  const t = pA.n + pB.n;
+  const fmt = n => { const f = Math.floor(n); return n - f === 0.5 ? (f > 0 ? f + '½' : '½') : n === f ? String(f) : n.toFixed(1); };
+  return fmt(t) + (pA.u ? ' ' + pA.u : '');
+}
+
+let _ingrCardId = 0;
+function mealCard(label, m) {
+  const p = state.profile;
+  const cardId = 'ingr-' + (++_ingrCardId);
+  const showBoth = p === 'both';
+  const showAbhi = p === 'abhishek';
+  const kcal = showAbhi ? (m.cal1800 || m.cal) : m.cal;
+  const kcalAbhi = m.cal1800 || m.cal;
+
+  let ingrHtml = '';
+  if (m.ingredients && m.ingredients.length) {
+    let rows, header;
+    if (showBoth) {
+      header = `
+        <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted);padding-bottom:6px;border-bottom:1px dashed var(--border);margin-bottom:4px">
+          <span>Ingredient</span>
+          <span>Cook Total 🍳</span>
+        </div>`;
+      rows = m.ingredients.map(ing => {
+        const qW = ing.qty, qA = ing.qtyX || ing.qty, total = sumQty(qW, qA);
+        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">
+          <div>
+            <div style="font-size:12px;color:var(--text-mid)">${ing.item}</div>
+            <div style="font-size:10px;margin-top:2px">
+              <span style="color:var(--w-color);font-weight:600">${qW}</span>
+              <span style="color:var(--text-muted)"> Chums · </span>
+              <span style="color:var(--a-color);font-weight:600">${qA}</span>
+              <span style="color:var(--text-muted)"> Abhi</span>
+            </div>
+          </div>
+          <span style="font-size:14px;font-weight:700;color:var(--text-mid)">${total}</span>
+        </div>`;
+      }).join('');
+      rows += `<div style="margin-top:8px;padding:7px 10px;background:rgba(92,122,95,0.07);border-radius:8px;font-size:11px;color:var(--text-mid);border-left:3px solid var(--sage)">
+        🍳 Cook the total amount · serve Chums her portion, Abhi takes more
+      </div>`;
+    } else {
+      header = `
+        <div class="ingr-header"><span>Ingredient</span><span>${showAbhi ? 'Your Portion' : 'Your Portion'}</span></div>`;
+      rows = m.ingredients.map(ing => {
+        const qty = showAbhi ? (ing.qtyX || ing.qty) : ing.qty;
+        const cls = showAbhi ? 'ingr-abhi' : 'ingr-chums';
+        return `<div class="ingr-row">
+          <span style="font-size:12px;color:var(--text-mid)">${ing.item}</span>
+          <span class="${cls}">${qty}</span>
+        </div>`;
+      }).join('');
+    }
+    ingrHtml = `
+      <button class="ingr-btn" onclick="toggleIngr('${cardId}')">
+        <span id="${cardId}-arrow">▸</span> ${showBoth ? 'Ingredients & Portions' : 'Ingredients'}
+      </button>
+      <div class="ingr-panel" id="${cardId}">${header}${rows}</div>`;
+  }
+
+  const calDisplay = showBoth
+    ? `<span class="macro-pill" style="color:var(--w-color);background:rgba(154,90,122,0.08)">Chums ${m.cal}</span><span class="macro-pill" style="color:var(--a-color);background:rgba(61,122,138,0.08)">Abhi ${kcalAbhi} kcal</span>`
+    : `<span class="macro-pill" style="color:var(--terra);background:rgba(196,113,78,0.08)">🔥 ${kcal} kcal</span>`;
+
+  return `<div class="meal-card">
+    <div class="meal-icon">${m.icon}</div>
+    <div class="meal-info">
+      <div class="meal-time">${label}</div>
+      <div class="meal-name">${m.name}</div>
+      <div class="meal-desc">${m.desc}</div>
+      <div class="meal-macros">
+        ${calDisplay}
+        <span class="macro-pill protein">🥩 ${m.protein}g</span>
+        <span class="macro-pill fiber">🌿 ${m.fiber}g</span>
+      </div>
+      ${ingrHtml}
+      ${m.reduceTip ? `<div style="margin-top:9px;padding:8px 10px;background:rgba(92,122,95,0.07);border-radius:8px;border-left:3px solid var(--sage);font-size:11px;color:var(--text-mid)">💡 <strong>Reduce tip:</strong> ${m.reduceTip}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+function toggleIngr(id) {
+  const panel = document.getElementById(id);
+  const arrow = document.getElementById(id + '-arrow');
+  if (!panel) return;
+  const open = panel.style.display === 'block';
+  panel.style.display = open ? 'none' : 'block';
+  if (arrow) arrow.textContent = open ? '▸' : '▾';
+}
+
+// ═══════════════════════════════════════════════════════════
+// WORKOUTS
+// ═══════════════════════════════════════════════════════════
+
+function renderWorkouts() {
+  const todayDow = new Date().getDay();
+  const sel = state.selectedWorkoutDay;
+  const p = state.profile;
+  const showBoth = p === 'both';
+
+  // Pick plans
+  const planA = WORKOUTS.abhishek;
+  const planW = WORKOUTS.wife;
+  const activePlan = p === 'wife' ? planW : planA;
+  const workout = activePlan[sel];
+  const workoutOther = showBoth ? planW[sel] : null; // Chums' day when showing both
+
+  let h = '';
+  h += `<div class="section-label">This Week</div>`;
+  h += `<div class="week-grid">`;
+  for (let i = 0; i < 7; i++) {
+    const wA = planA[i], wW = planW[i];
+    const active = showBoth ? (wA || wW) : activePlan[i];
+    const classes = ['week-day', !active ? 'rest-day' : '', i === sel ? 'selected' : '', i === todayDow && i !== sel ? 'is-today' : ''].filter(Boolean).join(' ');
+    let dots = '';
+    if (showBoth) {
+      dots = `<div style="display:flex;gap:3px;justify-content:center;margin-top:3px">
+        <div class="week-day-dot" style="${wA?`background:${wA.color}`:'background:var(--border)'}"></div>
+        <div class="week-day-dot" style="${wW?`background:${wW.color}`:'background:var(--border)'}"></div>
+      </div>`;
+    } else {
+      const w = activePlan[i];
+      dots = `<div class="week-day-dot" style="${w?`background:${w.color}`:''}"></div>`;
+    }
+    h += `<div class="${classes}" onclick="selectWorkoutDay(${i})">
+      <div class="week-day-label">${DAY_NAMES[i]}</div>
+      ${dots}
+    </div>`;
+  }
+  h += `</div>`;
+
+  // Abhi's workout card
+  function workoutCard(wo, profKey, profLabel, profColor) {
+    if (!wo) return `<div class="workout-card rest-card"><div class="rest-day-inner">
+      <div class="rest-day-emoji">🌿</div>
+      <div class="rest-day-title">Rest Day${showBoth ? ` — ${profLabel}` : ''}</div>
+      <div class="rest-day-sub">Muscles grow during recovery.<br>Sleep well & stay hydrated.</div>
+    </div></div>`;
+    const done = isWorkoutDone(profKey, sel);
+    return `<div class="workout-card" style="border-left:4px solid ${wo.color}">
+      ${wo.together ? `<div class="together-badge">💑 Together Day</div>` : ''}
+      ${showBoth ? `<div style="font-size:11px;font-weight:700;color:${profColor};margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em">${profLabel}</div>` : ''}
+      <div class="workout-header">
+        <div><div class="workout-name">${wo.name}</div><div class="workout-tag">${wo.tag}</div></div>
+        <div class="workout-duration">${wo.duration}</div>
+      </div>
+      <div class="exercise-list">
+        ${wo.exercises.map(e => `
+          <div class="exercise-item">
+            <div><div class="exercise-name">${e.name}</div>${e.note?`<div class="exercise-note">${e.note}</div>`:''}</div>
+            <div class="exercise-sets">${e.sets}×${e.reps}</div>
+          </div>`).join('')}
+      </div>
+      ${sel === todayDow && !showBoth ? `<button class="done-btn ${done?'completed':''}" id="woDoneBtn" onclick="handleWoDone(${sel})">${done?'✓ Workout Completed':'Mark as Done'}</button>` : ''}
+    </div>`;
+  }
+
+  if (showBoth) {
+    h += workoutCard(planA[sel], 'abhishek', 'Abhishek', 'var(--a-color)');
+    h += `<div style="height:8px"></div>`;
+    h += workoutCard(planW[sel], 'wife', 'Chums', 'var(--w-color)');
+  } else {
+    h += workoutCard(workout, p, p === 'wife' ? 'Chums' : 'Abhishek', p === 'wife' ? 'var(--w-color)' : 'var(--a-color)');
+  }
+
+  // Daily core card (Abhishek / Both)
+  if (p !== 'wife') {
+    h += `<div class="section-label" style="margin-top:16px">Daily Core — Every Day · 2 Sets</div>
+    <div class="workout-card" style="border-left:4px solid #5A8A5A">
+      <div class="exercise-list">
+        ${DAILY_CORE.map(e => `
+          <div class="exercise-item">
+            <div><div class="exercise-name">${e.name}</div><div class="exercise-note">${e.note}</div></div>
+            <div class="exercise-sets">${e.sets}×${e.reps}</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+
+    h += `<div class="section-label" style="margin-top:16px">Daily Walks — Cardio</div>
+    <div class="card card-sm">
+      ${DAILY_CARDIO.map(c => `
+        <div class="schedule-row">
+          <div><div class="schedule-day">${c.time}</div><div class="schedule-detail">${c.note}</div></div>
+          <div class="schedule-type" style="color:#5A8A5A">🚶 ${c.walk}</div>
+        </div>`).join('')}
+    </div>`;
+  }
+
+  // Weekly split table
+  h += `<div class="section-label" style="margin-top:16px">Weekly Split</div><div class="card card-sm">`;
+  const dayNames7 = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const shownPlan = p === 'wife' ? planW : planA;
+  for (let i = 1; i <= 7; i++) {
+    const idx = i % 7;
+    const w = shownPlan[idx];
+    h += `<div class="schedule-row">
+      <div><div class="schedule-day">${dayNames7[idx]}</div><div class="schedule-detail">${w ? w.tag : 'Recovery'}</div></div>
+      <div class="schedule-type" style="color:${w ? w.color : 'var(--text-muted)'}"> ${w ? w.name : 'Rest 🌿'}</div>
+    </div>`;
+  }
+  h += `</div>`;
+
+  document.getElementById('workouts-content').innerHTML = h;
+}
+
+function selectWorkoutDay(dayIdx) {
+  state.selectedWorkoutDay = dayIdx;
+  renderWorkouts();
+}
+
+function handleWoDone(dayIdx) {
+  toggleWorkoutDone(state.profile, dayIdx);
+  const done = isWorkoutDone(state.profile, dayIdx);
+  const btn = document.getElementById('woDoneBtn');
+  if (btn) { btn.textContent = done ? '✓ Workout Completed' : 'Mark as Done'; btn.classList.toggle('completed', done); }
+}
+
+// ═══════════════════════════════════════════════════════════
+// MEALS
+// ═══════════════════════════════════════════════════════════
+
+function renderMeals() {
+  const todayDay = getTodayMealDay();
+  const sel = state.selectedMealDay;
+  const meal = MEALS[sel - 1];
+
+  let h = '';
+  h += `<div class="section-label">15-Day Rotation</div>`;
+
+  // Day picker
+  h += `<div class="day-picker">`;
+  for (let i = 1; i <= 15; i++) {
+    const classes = ['day-chip', i === sel ? 'active' : '', i === todayDay && i !== sel ? 'is-today-chip' : ''].filter(Boolean).join(' ');
+    h += `<div class="${classes}" onclick="selectMealDay(${i})">${i}</div>`;
+  }
+  h += `</div>`;
+
+  h += `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <div style="font-family:'Playfair Display',serif;font-size:20px">Day ${sel}</div>
+    ${sel === todayDay ? `<div style="font-size:11px;background:var(--terra);color:#fff;padding:4px 12px;border-radius:20px;font-weight:600">TODAY</div>` : ''}
+  </div>`;
+
+  _ingrCardId = 0;
+  h += mealCard('Breakfast · 8:30 AM', meal.breakfast);
+  h += mealCard('Lunch · 12:30 PM', meal.lunch);
+  h += mealCard('Dinner · 7:30 PM', meal.dinner);
+
+  const mtp = meal.breakfast.protein + meal.lunch.protein + meal.dinner.protein + 25;
+  const mtf = meal.breakfast.fiber   + meal.lunch.fiber   + meal.dinner.fiber;
+  const mtc = meal.breakfast.cal     + meal.lunch.cal     + meal.dinner.cal + 120;
+  h += `<div class="card macro-summary" style="margin-top:4px">
+    <div class="macro-cell"><div class="macro-val" style="color:var(--terra)">${mtc}</div><div class="macro-lbl">kcal</div></div>
+    <div class="macro-cell"><div class="macro-val" style="color:var(--a-color)">${mtp}g</div><div class="macro-lbl">Protein</div></div>
+    <div class="macro-cell"><div class="macro-val" style="color:var(--sage)">${mtf}g</div><div class="macro-lbl">Fiber</div></div>
+  </div>`;
+
+  h += `<div class="meal-notes">
+    <div class="meal-notes-title">Meal Notes</div>
+    <div class="meal-notes-body">
+      ${meal.breakfast.type === 'oats' ? '· Oats: cook with water or oat milk, add toppings after' : '· Toast: use sourdough or whole grain bread'}
+      <br>· Add 1 tsp ghee to rotis for healthy fats
+      <br>· Lunch salad freshly prepped by Chums
+      <br>· Dinner: ~30–40 min cook together
+      <br>· Veg proteins: paneer, tofu, dal, legumes, soya
+    </div>
+  </div>`;
+
+  document.getElementById('meals-content').innerHTML = h;
+}
+
+function selectMealDay(day) {
+  state.selectedMealDay = day;
+  renderMeals();
+}
+
+// ═══════════════════════════════════════════════════════════
+// SUPPLEMENTS
+// ═══════════════════════════════════════════════════════════
+
+function renderSupplements() {
+  const profiles = state.profile === 'both' ? ['abhishek','wife'] : [state.profile];
+  const profileNames = { abhishek: 'Abhishek', wife: 'Chums' };
+  const profileColors = { abhishek: 'var(--a-color)', wife: 'var(--w-color)' };
+
+  let h = '';
+  for (const p of profiles) {
+    if (state.profile === 'both') {
+      h += `<div class="profile-section-header" ${profiles.indexOf(p) > 0 ? 'style="margin-top:24px"' : ''}>
+        <div class="profile-dot" style="background:${profileColors[p]}"></div>
+        <div style="font-family:'Playfair Display',serif;font-size:18px">${profileNames[p]}</div>
+      </div>`;
+    }
+
+    const visible = s => !s.wifeOnly || p === 'wife';
+    const morning = SUPPLEMENTS.filter(s => s.time === 'morning' && visible(s));
+    const workout = SUPPLEMENTS.filter(s => s.time === 'workout' && visible(s));
+    const evening = SUPPLEMENTS.filter(s => s.time === 'evening' && visible(s));
+
+    h += `<div class="section-label">Morning</div>`;
+    h += morning.map(s => suppItem(s, p)).join('');
+    if (workout.length) {
+      h += `<div class="section-label" style="margin-top:16px">During Workout</div>`;
+      h += workout.map(s => suppItem(s, p)).join('');
+    }
+    h += `<div class="section-label" style="margin-top:16px">Evening</div>`;
+    h += evening.map(s => suppItem(s, p)).join('');
+
+    const allVisible = [...morning, ...workout, ...evening];
+    const total = allVisible.length;
+    const done  = allVisible.filter(s => isCheckedFor(s.id, p)).length;
+    h += `<div class="supp-progress">${done}/${total} taken today${done === total ? ' &nbsp;·&nbsp; <span style="color:var(--sage);font-weight:600">All done! 🌿</span>' : ''}</div>`;
+  }
+
+  document.getElementById('supplements-content').innerHTML = h;
+}
+
+function suppItem(s, profile) {
+  const checked = isCheckedFor(s.id, profile);
+  return `<div class="supplement-item ${checked ? 'checked' : ''}" onclick="toggleCheckFor('${s.id}','${profile}')">
+    <div class="check-circle">
+      <svg viewBox="0 0 12 12" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="2 6 5 9 10 3"/>
+      </svg>
+    </div>
+    <div class="supp-icon">${s.icon}</div>
+    <div style="flex:1">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="supp-name">${s.name}</div>
+        ${s.wifeOnly ? `<span style="font-size:10px;background:var(--w-light);color:var(--w-color);padding:2px 8px;border-radius:10px;font-weight:600">Chums only</span>` : ''}
+      </div>
+      <div class="supp-desc">${s.desc}</div>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+
+function init() {
+  const now = new Date();
+  document.getElementById('datePill').textContent = `${DAY_NAMES[now.getDay()]}, ${now.getDate()} ${MONTH_NAMES[now.getMonth()]}`;
+  renderToday();
+}
+
+init();
+
+// ═══════════════════════════════════════════════════════════
+// FOOD PHOTO ANALYSER
+// ═══════════════════════════════════════════════════════════
+
+function openAnalyser() {
+  document.getElementById('analyserOverlay').classList.add('open');
+}
+function closeAnalyser() {
+  document.getElementById('analyserOverlay').classList.remove('open');
+}
+
+let _analysedImageB64 = null;
+let _analysedMime = 'image/jpeg';
+
+function onPhotoSelected(input) {
+  const file = input.files[0];
+  if (!file) return;
+  _analysedMime = file.type || 'image/jpeg';
+  const reader = new FileReader();
+  reader.onload = e => {
+    const dataUrl = e.target.result;
+    _analysedImageB64 = dataUrl.split(',')[1];
+    const img = document.getElementById('photoPreview');
+    const placeholder = document.getElementById('photoPlaceholder');
+    img.src = dataUrl;
+    img.classList.add('visible');
+    placeholder.style.display = 'none';
+    document.getElementById('analyseBtn').disabled = false;
+    document.getElementById('analyserResult').classList.remove('visible');
+  };
+  reader.readAsDataURL(file);
+}
+
+async function runAnalysis() {
+  const apiKey = localStorage.getItem('vitae_api_key');
+  if (!apiKey) { alert('Please save your Anthropic API key first.'); return; }
+  if (!_analysedImageB64) { alert('Please select a photo first.'); return; }
+
+  const btn = document.getElementById('analyseBtn');
+  const result = document.getElementById('analyserResult');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin">⏳</span> Analysing…';
+  result.classList.remove('visible');
+  result.innerHTML = '';
+
+  const prompt = `You are a nutrition expert. Analyse this food plate photo carefully.
+
+Identify every food item visible on the plate. For each item estimate:
+- Portion size in grams (or common measures like pieces/cups)
+- Approximate calories
+
+Then give totals for the whole plate.
+
+Respond in this exact format:
+ITEMS:
+- [food name]: [portion] — [calories] kcal
+- [food name]: [portion] — [calories] kcal
+(list all items)
+
+TOTALS:
+Calories: [number] kcal
+Protein: [number]g
+Carbs: [number]g
+Fat: [number]g
+
+NOTE: [one line practical tip — e.g. what to watch out for or how it fits a 1600/1750 kcal day]
+
+Be specific and realistic. If you cannot determine a food, make your best estimate.`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+      },
+      body: JSON.stringify({
+        model: 'claude-haiku-4-5-20251001',
+        max_tokens: 600,
+        messages: [{
+          role: 'user',
+          content: [
+            { type: 'image', source: { type: 'base64', media_type: _analysedMime, data: _analysedImageB64 } },
+            { type: 'text', text: prompt }
+          ]
+        }]
+      })
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.error?.message || `API error ${resp.status}`);
+    }
+
+    const data = await resp.json();
+    const text = data.content?.[0]?.text || '';
+    renderAnalysisResult(text, result);
+  } catch(e) {
+    result.innerHTML = `<div style="color:var(--terra);font-size:13px;padding:8px">⚠️ ${e.message}</div>`;
+    result.classList.add('visible');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '📸 Analyse Again';
+  }
+}
+
+function renderAnalysisResult(text, container) {
+  // Parse items
+  const itemsMatch = text.match(/ITEMS:([\s\S]*?)TOTALS:/);
+  const totalsMatch = text.match(/TOTALS:([\s\S]*?)NOTE:/);
+  const noteMatch = text.match(/NOTE:([\s\S]*?)$/);
+
+  const items = itemsMatch ? itemsMatch[1].trim().split('\n').filter(l => l.trim().startsWith('-')) : [];
+  const totalsText = totalsMatch ? totalsMatch[1] : '';
+  const note = noteMatch ? noteMatch[1].trim() : '';
+
+  const getTotal = (label) => { const m = totalsText.match(new RegExp(label + ':\\s*([\\d.]+)')); return m ? m[1] : '—'; };
+  const cal = getTotal('Calories'), prot = getTotal('Protein'), carbs = getTotal('Carbs'), fat = getTotal('Fat');
+  const calNum = parseInt(cal) || 0;
+  const calGoal = state.profile === 'abhishek' ? 1750 : 1600;
+  const pct = calGoal ? Math.min(100, Math.round(calNum / calGoal * 100)) : 0;
+
+  container.innerHTML = `
+    <div style="font-family:'Playfair Display',serif;font-size:16px;margin-bottom:10px">📊 Plate Analysis</div>
+    ${items.map(line => {
+      const clean = line.replace(/^-\s*/, '');
+      const parts = clean.split('—');
+      const left = parts[0]?.trim() || clean;
+      const right = parts[1]?.trim() || '';
+      return `<div class="food-item-row"><span style="color:var(--text-mid)">${left}</span><span style="font-weight:700;color:var(--terra)">${right}</span></div>`;
+    }).join('')}
+    <div style="margin-top:12px;padding:12px;background:var(--surface);border-radius:10px">
+      <div style="display:flex;gap:0;margin-bottom:10px">
+        <div style="flex:1;text-align:center">
+          <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--terra)">${cal}</div>
+          <div style="font-size:10px;text-transform:uppercase;color:var(--text-muted);letter-spacing:0.05em">kcal</div>
+        </div>
+        <div style="width:1px;background:var(--border)"></div>
+        <div style="flex:1;text-align:center">
+          <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--a-color)">${prot}g</div>
+          <div style="font-size:10px;text-transform:uppercase;color:var(--text-muted);letter-spacing:0.05em">protein</div>
+        </div>
+        <div style="width:1px;background:var(--border)"></div>
+        <div style="flex:1;text-align:center">
+          <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#8A6A3A">${carbs}g</div>
+          <div style="font-size:10px;text-transform:uppercase;color:var(--text-muted);letter-spacing:0.05em">carbs</div>
+        </div>
+        <div style="width:1px;background:var(--border)"></div>
+        <div style="flex:1;text-align:center">
+          <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--sage)">${fat}g</div>
+          <div style="font-size:10px;text-transform:uppercase;color:var(--text-muted);letter-spacing:0.05em">fat</div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px">This plate = ${pct}% of ${calGoal} kcal daily goal</div>
+      <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden">
+        <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--sage),var(--terra));border-radius:3px;transition:width 0.6s"></div>
+      </div>
+    </div>
+    ${note ? `<div style="margin-top:10px;padding:10px 12px;background:rgba(92,122,95,0.08);border-radius:10px;border-left:3px solid var(--sage);font-size:12px;color:var(--text-mid)">💡 ${note}</div>` : ''}`;
+  container.classList.add('visible');
+}
+
+function saveApiKey() {
+  const val = document.getElementById('apiKeyInput').value.trim();
+  if (!val) return;
+  localStorage.setItem('vitae_api_key', val);
+  document.getElementById('apiKeyInput').value = '';
+  document.getElementById('apiKeyStatus').textContent = '✓ Key saved';
+  document.getElementById('apiKeyStatus').style.color = 'var(--sage)';
+  setTimeout(() => { document.getElementById('apiKeyStatus').textContent = ''; }, 2000);
+}
+</script>
+
+<!-- Food Analyser FAB -->
+<button class="fab" onclick="openAnalyser()" title="Analyse food photo">📸</button>
+
+<!-- Food Analyser Modal -->
+<div class="analyser-overlay" id="analyserOverlay" onclick="e => e.target === this && closeAnalyser()">
+  <div class="analyser-sheet" onclick="event.stopPropagation()">
+    <div class="analyser-handle"></div>
+    <div class="analyser-header">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-family:'Playfair Display',serif;font-size:20px">📸 Analyse Your Plate</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:3px">Take or upload a photo — AI estimates calories & macros</div>
+        </div>
+        <button onclick="closeAnalyser()" style="border:none;background:var(--bg);border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;color:var(--text-muted)">×</button>
+      </div>
+    </div>
+    <div class="analyser-body">
+      <!-- API Key (one-time setup) -->
+      <div style="margin-bottom:14px;padding:10px 12px;background:var(--bg);border-radius:10px;border:1px solid var(--border)">
+        <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Anthropic API Key <span style="font-weight:400">(one-time setup)</span></div>
+        <div class="apikey-row">
+          <input class="apikey-input" id="apiKeyInput" type="password" placeholder="sk-ant-…" autocomplete="off"/>
+          <button class="apikey-save" onclick="saveApiKey()">Save</button>
+        </div>
+        <span id="apiKeyStatus" style="font-size:11px"></span>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:4px">Key stored locally on this device only. Never sent anywhere except Anthropic.</div>
+      </div>
+
+      <!-- Photo Upload -->
+      <div class="photo-drop" onclick="document.getElementById('photoInput').click()">
+        <input type="file" id="photoInput" accept="image/*" capture="environment" onchange="onPhotoSelected(this)" style="display:none"/>
+        <img id="photoPreview" alt="food photo"/>
+        <div id="photoPlaceholder" class="photo-placeholder">
+          <div style="font-size:40px">🍽️</div>
+          <div style="font-size:14px;font-weight:600;color:var(--text-mid)">Tap to take or upload a photo</div>
+          <div style="font-size:12px;color:var(--text-muted)">Camera or gallery</div>
+        </div>
+      </div>
+
+      <button class="analyse-btn" id="analyseBtn" onclick="runAnalysis()" disabled>
+        📸 Analyse Plate
+      </button>
+
+      <div class="analyser-result" id="analyserResult"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Register service worker for offline/PWA support
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js', { scope: '/' })
+        .then(reg => console.log('SW registered:', reg.scope))
+        .catch(err => console.log('SW error:', err));
+    });
+  }
+</script>
+</body>
+</html>
